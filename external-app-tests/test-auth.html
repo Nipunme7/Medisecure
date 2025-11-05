@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>External App - Auth Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .test-section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            min-height: 100px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            overflow-x: auto;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .token-display {
+            word-break: break-all;
+            font-size: 11px;
+            color: #666;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🔐 External App - Auth Test</h1>
+        <p class="subtitle">Test your API authentication from a web app</p>
+
+        <div class="test-section">
+            <h2>1. Login</h2>
+            <div style="margin-bottom: 15px;">
+                <input type="email" id="login-email" placeholder="Email" value="admin@modernuserspice.com"
+                    style="width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                <input type="password" id="login-password" placeholder="Password" value="admin123"
+                    style="width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 5px;">
+            </div>
+            <div class="button-group">
+                <button class="btn-primary" onclick="testLogin()">Login</button>
+            </div>
+            <div id="login-status"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>2. Protected API</h2>
+            <div class="button-group">
+                <button class="btn-success" onclick="testProtectedAPI()">Get Users</button>
+                <button class="btn-info" onclick="testRolesAPI()">Get Roles</button>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>3. Token Management</h2>
+            <div class="button-group">
+                <button class="btn-info" onclick="handleTokenRefresh()">Refresh Token</button>
+                <button class="btn-danger" onclick="clearTokens()">Clear Tokens</button>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>4. Security Tests</h2>
+            <div class="button-group">
+                <button class="btn-danger" onclick="testWithoutToken()">Test Without Token</button>
+                <button class="btn-danger" onclick="testInvalidToken()">Test Invalid Token</button>
+            </div>
+        </div>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const BASE_URL = 'http://localhost:8000';
+        let accessToken = null;
+        let refreshToken = null;
+
+        function log(message, isError = false) {
+            const result = document.getElementById('result');
+            const timestamp = new Date().toLocaleTimeString();
+            const prefix = isError ? '❌' : '✅';
+            result.textContent += `[${timestamp}] ${prefix} ${message}\n`;
+            result.scrollTop = result.scrollHeight;
+        }
+
+        function updateLoginStatus() {
+            const statusDiv = document.getElementById('login-status');
+            if (accessToken) {
+                statusDiv.innerHTML = '<span class="status success">Logged In</span>';
+                statusDiv.innerHTML += `<div class="token-display">Token: ${accessToken.substring(0, 50)}...</div>`;
+            } else {
+                statusDiv.innerHTML = '<span class="status error">Not Logged In</span>';
+            }
+        }
+
+        async function testLogin() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            if (!email || !password) {
+                log('Please enter email and password', true);
+                return;
+            }
+
+            log('Attempting login...');
+
+            try {
+                const response = await fetch(`${BASE_URL}/api/v1/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        password: password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    accessToken = data.access_token;
+                    refreshToken = data.refresh_token;
+                    const user = data.user;
+                    
+                    log(`Login successful! Token received.`);
+                    log(`User: ${user.email} (${user.username})`);
+                    updateLoginStatus();
+
+                    // Store tokens in localStorage (matching React app's keys)
+                    localStorage.setItem('access_token', accessToken);
+                    localStorage.setItem('refresh_token', refreshToken);
+                    localStorage.setItem('userEmail', user.email);
+
+                    // Check if user has admin role by fetching full user details with roles
+                    log('Checking user roles...');
+                    
+                    try {
+                        const userResponse = await fetch(`${BASE_URL}/api/v1/auth/me`, {
+                            headers: {
+                                'Authorization': `Bearer ${accessToken}`
+                            }
+                        });
+                        
+                        const userData = await userResponse.json();
+                        
+                        if (userResponse.ok && userData.roles) {
+                            const hasAdminRole = userData.roles.some(role => 
+                                role.name === 'admin' || role.name === 'Admin' || role.name === 'administrator'
+                            );
+                            
+                            if (hasAdminRole) {
+                                log('Admin user detected!');
+                                log('');
+                                
+                                // Show choice dialog
+                                const choice = confirm(
+                                    '✅ Login Successful!\n\n' +
+                                    'You are logged in as an ADMIN.\n\n' +
+                                    'Would you like to go to the Admin Dashboard?\n\n' +
+                                    'Click OK to go to Dashboard\n' +
+                                    'Click Cancel to stay on Success page'
+                                );
+                                
+                                if (choice) {
+                                    log('Redirecting to admin dashboard...');
+                                    setTimeout(() => {
+                                        window.location.href = 'http://localhost:5173/dashboard';
+                                    }, 500);
+                                } else {
+                                    log('Staying on this site, redirecting to success page...');
+                                    setTimeout(() => {
+                                        window.location.href = `success.html?token=${encodeURIComponent(accessToken)}`;
+                                    }, 500);
+                                }
+                            } else {
+                                log('Regular user detected! Redirecting to success page...');
+                                // Redirect to success page for regular users
+                                setTimeout(() => {
+                                    window.location.href = `success.html?token=${encodeURIComponent(accessToken)}`;
+                                }, 1500);
+                            }
+                        } else {
+                            // Fallback to success page if roles can't be determined
+                            log('Could not determine roles, redirecting to success page...');
+                            setTimeout(() => {
+                                window.location.href = `success.html?token=${encodeURIComponent(accessToken)}`;
+                            }, 1500);
+                        }
+                    } catch (roleError) {
+                        log(`Error checking roles: ${roleError.message}`, true);
+                        // Fallback to success page
+                        setTimeout(() => {
+                            window.location.href = `success.html?token=${encodeURIComponent(accessToken)}`;
+                        }, 1500);
+                    }
+                } else {
+                    log(`Login failed: ${data.detail || 'Unknown error'}`, true);
+                }
+            } catch (error) {
+                log(`Login error: ${error.message}`, true);
+            }
+        }
+
+        async function testProtectedAPI() {
+            if (!accessToken) {
+                log('Please login first!', true);
+                return;
+            }
+
+            log('Fetching users...');
+
+            try {
+                const response = await fetch(`${BASE_URL}/api/v1/users/`, {
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    log(`Success! Found ${data.length} users:`);
+                    data.slice(0, 3).forEach(user => {
+                        log(`  - ${user.email} (${user.username})`);
+                    });
+                } else {
+                    log(`Failed: ${data.detail || 'Unknown error'}`, true);
+                }
+            } catch (error) {
+                log(`Error: ${error.message}`, true);
+            }
+        }
+
+        async function testRolesAPI() {
+            if (!accessToken) {
+                log('Please login first!', true);
+                return;
+            }
+
+            log('Fetching roles...');
+
+            try {
+                const response = await fetch(`${BASE_URL}/api/v1/roles/`, {
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    log(`Success! Found ${data.length} roles:`);
+                    data.slice(0, 3).forEach(role => {
+                        log(`  - ${role.name}: ${role.description || 'No description'}`);
+                    });
+                } else {
+                    log(`Failed: ${data.detail || 'Unknown error'}`, true);
+                }
+            } catch (error) {
+                log(`Error: ${error.message}`, true);
+            }
+        }
+
+        async function handleTokenRefresh() {
+            if (!refreshToken) {
+                log('No refresh token available. Please login first!', true);
+                return;
+            }
+
+            log('Refreshing token...');
+
+            try {
+                const response = await fetch(`${BASE_URL}/api/v1/auth/refresh`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        refresh_token: refreshToken
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    accessToken = data.access_token;
+                    if (data.refresh_token) {
+                        refreshToken = data.refresh_token;
+                    }
+                    log('Token refreshed successfully!');
+                    updateLoginStatus();
+                } else {
+                    log(`Token refresh failed: ${data.detail || 'Unknown error'}`, true);
+                }
+            } catch (error) {
+                log(`Error: ${error.message}`, true);
+            }
+        }
+
+        async function testWithoutToken() {
+            log('Testing access without token...');
+
+            try {
+                const response = await fetch(`${BASE_URL}/api/v1/users/`);
+                const data = await response.json();
+
+                if (response.status === 401) {
+                    log('Correctly rejected without token (401 Unauthorized)');
+                } else {
+                    log(`Unexpected response: ${response.status}`, true);
+                }
+            } catch (error) {
+                log(`Error: ${error.message}`, true);
+            }
+        }
+
+        async function testInvalidToken() {
+            log('Testing with invalid token...');
+
+            try {
+                const response = await fetch(`${BASE_URL}/api/v1/users/`, {
+                    headers: {
+                        'Authorization': 'Bearer invalid_token_12345'
+                    }
+                });
+                const data = await response.json();
+
+                if (response.status === 401) {
+                    log('Correctly rejected invalid token (401 Unauthorized)');
+                } else {
+                    log(`Unexpected response: ${response.status}`, true);
+                }
+            } catch (error) {
+                log(`Error: ${error.message}`, true);
+            }
+        }
+
+        function clearTokens() {
+            accessToken = null;
+            refreshToken = null;
+            updateLoginStatus();
+            log('Tokens cleared!');
+        }
+
+        // Initialize
+        updateLoginStatus();
+    </script>
+</body>
+
+</html>

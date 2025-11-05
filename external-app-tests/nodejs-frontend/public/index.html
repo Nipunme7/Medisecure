@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node.js Frontend - UserSpice API</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin-bottom: 30px;
+            border-radius: 5px;
+        }
+
+        .info-box h3 {
+            color: #1976d2;
+            margin-bottom: 8px;
+        }
+
+        .info-box code {
+            background: #fff;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.9em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🔐 Node.js Frontend Test</h1>
+        <p class="subtitle">Test Modern UserSpice API from Node.js-backed Frontend</p>
+
+        <div class="info-box">
+            <h3>ℹ️ About This Test</h3>
+            <p>This demonstrates the <strong>Server-Side Proxy Pattern</strong> with Node.js + Express.</p>
+            <p><strong>Architecture:</strong> HTML/JS Frontend → Express Backend → FastAPI Backend</p>
+            <p><strong>Key Point:</strong> Frontend never directly calls FastAPI. Express acts as a proxy to avoid CORS
+                issues.</p>
+        </div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" value="admin@modernuserspice.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" value="admin123" required>
+            </div>
+
+            <button type="submit">Login & Test API</button>
+        </form>
+
+        <div id="status"></div>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        // Frontend calls the Express backend (same origin), which proxies to FastAPI
+        const BASE_URL = '';
+        let accessToken = null;
+
+        const resultDiv = document.getElementById('result');
+        const statusDiv = document.getElementById('status');
+
+        function log(message, isError = false) {
+            const timestamp = new Date().toLocaleTimeString();
+            const emoji = isError ? '❌' : '✅';
+            resultDiv.textContent += `[${timestamp}] ${emoji} ${message}\n`;
+            resultDiv.scrollTop = resultDiv.scrollHeight;
+        }
+
+        function updateStatus(message, isError = false) {
+            statusDiv.innerHTML = `<span class="status ${isError ? 'error' : 'success'}">${message}</span>`;
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            resultDiv.textContent = '';
+
+            // Login - calls Express backend which proxies to FastAPI
+            log('Attempting login through Express backend...');
+            try {
+                const response = await fetch(`${BASE_URL}/api/v1/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    accessToken = data.access_token;
+                    const refreshToken = data.refresh_token;
+                    log('Login successful!');
+                    updateStatus('Logged in successfully!');
+
+                    // Persist tokens for the React app to reuse
+                    try {
+                        localStorage.setItem('access_token', accessToken);
+                        if (refreshToken) localStorage.setItem('refresh_token', refreshToken);
+                    } catch (e) { }
+
+                    // Fetch current user to determine admin role
+                    let isAdmin = false;
+                    try {
+                        const meResp = await fetch(`${BASE_URL}/api/v1/auth/me`, {
+                            headers: { 'Authorization': `Bearer ${accessToken}` }
+                        });
+                        if (meResp.ok) {
+                            const me = await meResp.json();
+                            isAdmin = Array.isArray(me.roles) && me.roles.some(r => (r.name || '').toLowerCase() === 'admin');
+                        }
+                    } catch (_) { }
+
+                    if (isAdmin) {
+                        const goToAdmin = window.confirm('You are an admin. Go to the Admin Dashboard?');
+                        if (goToAdmin) {
+                            window.location.href = 'http://localhost:5173/dashboard';
+                            return;
+                        }
+                    }
+
+                    // Default: stay in test flow success page
+                    window.location.href = `success.html?token=${encodeURIComponent(accessToken)}`;
+                    return;
+                } else {
+                    log(`Login failed: ${data.detail}`, true);
+                    updateStatus('Login failed', true);
+                    return;
+                }
+            } catch (error) {
+                log(`Login error: ${error.message}`, true);
+                updateStatus('Connection error', true);
+                return;
+            }
+
+            // This code won't execute due to redirect, but kept for backward compatibility
+            // Test 1: Get Users - calls Express backend which proxies to FastAPI
+            log('\nTesting Protected API (GET /users/)...');
+            try {
+                const response = await fetch(`${BASE_URL}/api/v1/users/`, {
+                    headers: { 'Authorization': `Bearer ${accessToken}` }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    log(`Success! Found ${data.length} users:`);
+                    data.forEach(user => {
+                        log(`  - ${user.email} (${user.username})`);
+                    });
+                } else {
+                    log(`Failed: ${data.detail}`, true);
+                }
+            } catch (error) {
+                log(`Error: ${error.message}`, true);
+            }
+
+            // Test 2: Get Roles - calls Express backend which proxies to FastAPI
+            log('\nTesting Roles API...');
+            try {
+                const response = await fetch(`${BASE_URL}/api/v1/roles/`, {
+                    headers: { 'Authorization': `Bearer ${accessToken}` }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    log(`Success! Found ${data.length} roles:`);
+                    data.forEach(role => {
+                        log(`  - ${role.name}: ${role.description || 'No description'}`);
+                    });
+                } else {
+                    log(`Failed: ${data.detail}`, true);
+                }
+            } catch (error) {
+                log(`Error: ${error.message}`, true);
+            }
+
+            log('\n✅ All tests completed!');
+        });
+    </script>
+</body>
+
+</html>

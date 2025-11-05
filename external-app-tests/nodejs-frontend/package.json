@@ -1,0 +1,19 @@
+{
+    "name": "nodejs-frontend",
+    "version": "1.0.0",
+    "description": "Node.js + Express frontend for testing UserSpice API",
+    "main": "server.js",
+    "scripts": {
+        "start": "node server.js"
+    },
+    "keywords": [
+        "api",
+        "frontend",
+        "belt"
+    ],
+    "author": "",
+    "license": "ISC",
+    "dependencies": {
+        "express": "^4.18.2"
+    }
+}

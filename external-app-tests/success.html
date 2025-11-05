@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Successful - Auth Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        .success-icon {
+            font-size: 80px;
+            color: #28a745;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .user-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .user-info p {
+            margin: 10px 0;
+            color: #555;
+        }
+
+        .token-info {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            text-align: left;
+        }
+
+        .token-info code {
+            word-break: break-all;
+            font-size: 11px;
+            color: #666;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="success-icon">✅</div>
+        <h1>Login Successful!</h1>
+        <p class="subtitle">You have successfully authenticated with the API</p>
+
+        <div id="userInfo" class="user-info">
+            <p><strong>Loading user information...</strong></p>
+        </div>
+
+        <div id="tokenInfo" class="token-info" style="display: none;">
+            <strong>Access Token:</strong><br>
+            <code id="tokenDisplay"></code>
+        </div>
+
+        <button class="btn-primary" onclick="testAPI()">Test Protected API</button>
+        <button class="btn-secondary" onclick="logout()">Logout</button>
+    </div>
+
+    <script>
+        // Get tokens from URL or localStorage
+        const urlParams = new URLSearchParams(window.location.search);
+        let accessToken = urlParams.get('token') || localStorage.getItem('accessToken');
+        let refreshToken = localStorage.getItem('refreshToken');
+
+        const BASE_URL = 'http://localhost:8000';
+
+        // Display token info
+        if (accessToken) {
+            document.getElementById('tokenInfo').style.display = 'block';
+            document.getElementById('tokenDisplay').textContent = accessToken.substring(0, 80) + '...';
+        }
+
+        // Fetch user info
+        async function loadUserInfo() {
+            if (!accessToken) {
+                document.getElementById('userInfo').innerHTML = '<p style="color: red;">No token available</p>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${BASE_URL}/api/v1/auth/me`, {
+                    headers: { 'Authorization': `Bearer ${accessToken}` }
+                });
+
+                if (response.ok) {
+                    const user = await response.json();
+                    document.getElementById('userInfo').innerHTML = `
+                        <p><strong>Email:</strong> ${user.email}</p>
+                        <p><strong>Username:</strong> ${user.username}</p>
+                        <p><strong>Full Name:</strong> ${user.full_name || 'N/A'}</p>
+                        <p><strong>Roles:</strong> ${user.roles.map(r => r.name).join(', ')}</p>
+                    `;
+                } else {
+                    document.getElementById('userInfo').innerHTML = '<p style="color: red;">Failed to load user info</p>';
+                }
+            } catch (error) {
+                document.getElementById('userInfo').innerHTML = '<p style="color: red;">Error loading user info</p>';
+            }
+        }
+
+        async function testAPI() {
+            if (!accessToken) {
+                alert('No token available');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${BASE_URL}/api/v1/users/`, {
+                    headers: { 'Authorization': `Bearer ${accessToken}` }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert(`API Test Successful! Found ${data.length} users.`);
+                } else {
+                    alert('API Test Failed: ' + data.detail);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('accessToken');
+            localStorage.removeItem('refreshToken');
+            window.location.href = 'test-auth.html';
+        }
+
+        // Load user info on page load
+        loadUserInfo();
+    </script>
+</body>
+
+</html>

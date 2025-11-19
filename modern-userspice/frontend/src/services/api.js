@@ -24,14 +24,20 @@ class ApiService {
 
     /**
      * Get authentication headers
+     * Always reads the latest token from localStorage to ensure it's up-to-date
      */
     getHeaders() {
         const headers = {
             'Content-Type': 'application/json',
         };
 
-        if (this.token) {
-            headers['Authorization'] = `Bearer ${this.token}`;
+        // Always get the latest token from localStorage
+        const token = localStorage.getItem('access_token') || this.token;
+        
+        if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
+            // Update this.token to keep it in sync
+            this.token = token;
         }
 
         return headers;
@@ -50,8 +56,8 @@ class ApiService {
         try {
             const response = await fetch(url, config);
 
-            // Handle non-JSON responses
-            if (!response.headers.get('content-type')?.includes('application/json')) {
+            // Handle 204 No Content responses (no body to parse)
+            if (response.status === 204) {
                 if (response.ok) {
                     return { success: true };
                 } else {
@@ -59,35 +65,123 @@ class ApiService {
                 }
             }
 
-            const data = await response.json();
-
-            // If token expired, try to refresh and retry once
-            if (!response.ok && data.detail === 'Token expired' && this.token) {
-                console.log('Token expired, attempting refresh...');
-                const refreshResult = await this.refreshToken(localStorage.getItem('refresh_token'));
-
-                if (refreshResult.success) {
-                    // Retry the original request with new token
-                    config.headers = this.getHeaders();
-                    const retryResponse = await fetch(url, config);
-
-                    if (!retryResponse.ok) {
-                        const retryData = await retryResponse.json();
-                        throw new Error(retryData.detail || `HTTP ${retryResponse.status}: ${retryResponse.statusText}`);
-                    }
-
-                    return await retryResponse.json();
+            // Handle empty responses
+            const contentType = response.headers.get('content-type');
+            const contentLength = response.headers.get('content-length');
+            
+            // If content-length is 0 or no content-type, don't try to parse JSON
+            if (contentLength === '0' || (!contentType && !response.ok)) {
+                if (response.ok) {
+                    return { success: true };
                 } else {
-                    // Refresh failed, redirect to login
-                    this.setToken(null);
-                    localStorage.removeItem('refresh_token');
-                    window.location.href = '/login';
-                    throw new Error('Session expired. Please log in again.');
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+            }
+
+            // Handle non-JSON responses
+            if (contentType && !contentType.includes('application/json')) {
+                if (response.ok) {
+                    return { success: true };
+                } else {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+            }
+
+            // Try to parse JSON, but handle empty body gracefully
+            let data;
+            try {
+                const text = await response.text();
+                if (!text || text.trim() === '') {
+                    // Empty body, return success
+                    if (response.ok) {
+                        return { success: true };
+                    } else {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                }
+                data = JSON.parse(text);
+            } catch (parseError) {
+                // If parsing fails and response is OK, treat as success
+                if (response.ok) {
+                    return { success: true };
+                }
+                // Otherwise, throw the parsing error or a generic error
+                throw new Error(`Failed to parse response: ${parseError.message}`);
+            }
+
+            // Handle 401 Unauthorized - token might be expired or invalid
+            if (response.status === 401) {
+                // Try to refresh token if we have a refresh token
+                const refreshToken = localStorage.getItem('refresh_token');
+                if (refreshToken && (data.detail === 'Token expired' || data.detail === 'Invalid token' || data.detail?.includes('token'))) {
+                    console.log('Token expired/invalid, attempting refresh...');
+                    const refreshResult = await this.refreshToken(refreshToken);
+
+                    if (refreshResult.success) {
+                        // Retry the original request with new token
+                        config.headers = this.getHeaders();
+                        const retryResponse = await fetch(url, config);
+
+                        if (!retryResponse.ok) {
+                            try {
+                                const retryText = await retryResponse.text();
+                                if (retryText) {
+                                    const retryData = JSON.parse(retryText);
+                                    throw new Error(retryData.detail || `HTTP ${retryResponse.status}: ${retryResponse.statusText}`);
+                                } else {
+                                    throw new Error(`HTTP ${retryResponse.status}: ${retryResponse.statusText}`);
+                                }
+                            } catch (parseErr) {
+                                throw new Error(`HTTP ${retryResponse.status}: ${retryResponse.statusText}`);
+                            }
+                        }
+
+                        // Handle empty or 204 responses for retry
+                        if (retryResponse.status === 204) {
+                            return { success: true };
+                        }
+                        
+                        const retryText = await retryResponse.text();
+                        if (!retryText || retryText.trim() === '') {
+                            return { success: true };
+                        }
+                        
+                        return JSON.parse(retryText);
+                    } else {
+                        // Refresh failed, redirect to login
+                        this.setToken(null);
+                        localStorage.removeItem('refresh_token');
+                        window.location.href = '/login';
+                        throw new Error('Session expired. Please log in again.');
+                    }
+                } else {
+                    // No refresh token or different 401 error
+                    throw new Error(data.detail || 'Unauthorized. Please log in again.');
                 }
             }
 
             if (!response.ok) {
-                throw new Error(data.detail || `HTTP ${response.status}: ${response.statusText}`);
+                // Handle validation errors (422) - they often have detailed error info
+                if (response.status === 422 && data) {
+                    // Pydantic validation errors have a specific format
+                    if (data.detail && Array.isArray(data.detail)) {
+                        // Multiple validation errors
+                        const errorMessages = data.detail.map(err => {
+                            if (typeof err === 'object' && err.loc && err.msg) {
+                                return `${err.loc.join('.')}: ${err.msg}`;
+                            }
+                            return String(err);
+                        }).join('; ');
+                        throw new Error(`Validation error: ${errorMessages}`);
+                    } else if (data.detail) {
+                        throw new Error(typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail));
+                    } else {
+                        throw new Error(`Validation error: ${JSON.stringify(data)}`);
+                    }
+                }
+                // Handle other errors
+                const errorMsg = data.detail || data.message || `HTTP ${response.status}: ${response.statusText}`;
+                throw new Error(typeof errorMsg === 'string' ? errorMsg : JSON.stringify(errorMsg));
             }
 
             return data;
@@ -280,6 +374,44 @@ class ApiService {
 
     async deleteTenant(tenantId) {
         return this.request(`/api/v1/tenants/${tenantId}`, {
+            method: 'DELETE',
+        });
+    }
+
+    /**
+     * Generic GET request helper
+     */
+    async get(endpoint) {
+        return this.request(endpoint, {
+            method: 'GET',
+        });
+    }
+
+    /**
+     * Generic POST request helper
+     */
+    async post(endpoint, data) {
+        return this.request(endpoint, {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+    }
+
+    /**
+     * Generic PUT request helper
+     */
+    async put(endpoint, data) {
+        return this.request(endpoint, {
+            method: 'PUT',
+            body: JSON.stringify(data),
+        });
+    }
+
+    /**
+     * Generic DELETE request helper
+     */
+    async delete(endpoint) {
+        return this.request(endpoint, {
             method: 'DELETE',
         });
     }

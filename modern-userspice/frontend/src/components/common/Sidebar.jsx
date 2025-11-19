@@ -1,85 +1,171 @@
-import { useState } from 'react'
+import { useState, lazy, Suspense } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
-function Sidebar() {
+/**
+ * Auto-discover plugin sidebar components using Vite's glob import
+ * Plugins can provide sidebar components at:
+ * @plugins/{pluginName}/frontend/components/*Sidebar*.jsx
+ * or
+ * @plugins/{pluginName}/frontend/components/*Selector*.jsx
+ */
+const pluginSidebarModules = import.meta.glob('@plugins/*/frontend/components/*{Sidebar,Selector}*.jsx', {
+    eager: false,
+    import: 'default'
+})
+
+// Build sidebar component map from discovered modules
+const pluginSidebarComponents = {}
+for (const [path, importFn] of Object.entries(pluginSidebarModules)) {
+    const match = path.match(/@plugins\/([^/]+)\/frontend\/components\/.+\.jsx$/)
+    if (match) {
+        const [, pluginName] = match
+        pluginSidebarComponents[pluginName] = lazy(() => 
+            importFn().catch(() => ({ default: () => null }))
+        )
+    }
+}
+
+function Sidebar({ plugins = [] }) {
     const location = useLocation()
     const [isCollapsed, setIsCollapsed] = useState(false)
+    
+    // Check if we're on a plugin route that has sidebar components
+    const currentPlugin = plugins.find(plugin => {
+        const pluginPath = `/${plugin.name}`;
+        return location.pathname.startsWith(pluginPath) || 
+               location.pathname.startsWith(`/plugins/${plugin.name}`);
+    });
+    
+    // Check if we're on a plugin route that should hide main navigation
+    // Plugins can specify this in their metadata, but for now check if we have a plugin sidebar component
+    const isPluginRoute = currentPlugin && pluginSidebarComponents[currentPlugin.name]
+    
+    const hasPluginSidebar = currentPlugin && pluginSidebarComponents[currentPlugin.name];
 
-    const navigation = [
-        { name: 'Dashboard', href: '/dashboard', icon: '🏠' },
-        { name: 'Users', href: '/users', icon: '👥' },
-        { name: 'Roles', href: '/roles', icon: '🔐' },
-        { name: 'Settings', href: '/settings', icon: '⚙️' },
-    ]
-
+    // Don't show navigation items on plugin routes with sidebar components - only show plugin content
     const isActive = (path) => location.pathname === path
 
+    // Build plugin menu items from plugins prop (only if not on plugin route with sidebar)
+    const pluginMenuItems = []
+    if (!isPluginRoute) {
+        plugins.forEach(plugin => {
+            if (plugin.menu && plugin.menu.items) {
+                plugin.menu.items.forEach(item => {
+                    pluginMenuItems.push({
+                        name: item.label,
+                        href: item.path,
+                        icon: item.icon || '📦'
+                    })
+                })
+            } else {
+                // Fallback: create menu item from plugin name
+                pluginMenuItems.push({
+                    name: plugin.display_name || plugin.name.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()),
+                    href: `/${plugin.name}`,
+                    icon: '📦'
+                })
+            }
+        })
+    }
+
     return (
-        <div className={`bg-white shadow-sm border-r border-gray-200 transition-all duration-300 ${isCollapsed ? 'w-16' : 'w-64'
+        <div className={`bg-white shadow-xl border-r border-gray-200 transition-all duration-300 flex flex-col h-screen ${isCollapsed ? 'w-20' : 'w-72'
             }`}>
-            <div className="p-4">
-                <button
-                    onClick={() => setIsCollapsed(!isCollapsed)}
-                    className="w-full flex items-center justify-center p-2 text-gray-400 hover:text-gray-600"
-                >
-                    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
-                </button>
-            </div>
-
-            <nav className="px-4 pb-4">
-                <ul className="space-y-2">
-                    {navigation.map((item) => (
-                        <li key={item.name}>
-                            <Link
-                                to={item.href}
-                                className={`sidebar-item ${isActive(item.href) ? 'active' : ''} ${isCollapsed ? 'justify-center' : ''
-                                    }`}
+                {/* Logo/Brand Section */}
+                <div className="p-6 border-b border-gray-200">
+                <div className="flex items-center justify-between">
+                            {!isCollapsed ? (
+                                <div className="flex items-center space-x-3">
+                                    <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+                                        <span className="text-white text-xl font-bold">M</span>
+                                    </div>
+                                    <div>
+                                        <h1 className="text-gray-900 font-bold text-lg">UserSpice</h1>
+                                        <p className="text-gray-500 text-xs">Modern Platform</p>
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg mx-auto">
+                                    <span className="text-white text-xl font-bold">M</span>
+                                </div>
+                            )}
+                            <button
+                                onClick={() => setIsCollapsed(!isCollapsed)}
+                                className="p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-all duration-200"
                             >
-                                <span className="text-lg">{item.icon}</span>
-                                {!isCollapsed && (
-                                    <span className="ml-3">{item.name}</span>
-                                )}
-                            </Link>
-                        </li>
-                    ))}
-                </ul>
-            </nav>
-
-            {/* Plugin section */}
-            <div className="px-4 pb-4">
-                <div className="border-t border-gray-200 pt-4">
-                    <div className={`text-xs font-semibold text-gray-500 uppercase tracking-wider ${isCollapsed ? 'text-center' : 'mb-2'
-                        }`}>
-                        {!isCollapsed && 'Plugins'}
-                    </div>
-                    <ul className="space-y-2">
-                        <li>
-                            <a
-                                href="#"
-                                className={`sidebar-item ${isCollapsed ? 'justify-center' : ''}`}
-                            >
-                                <span className="text-lg">🏥</span>
-                                {!isCollapsed && (
-                                    <span className="ml-3">Clinical</span>
-                                )}
-                            </a>
-                        </li>
-                        <li>
-                            <a
-                                href="#"
-                                className={`sidebar-item ${isCollapsed ? 'justify-center' : ''}`}
-                            >
-                                <span className="text-lg">📦</span>
-                                {!isCollapsed && (
-                                    <span className="ml-3">Inventory</span>
-                                )}
-                            </a>
-                        </li>
-                    </ul>
+                        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            {isCollapsed ? (
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                            ) : (
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                            )}
+                        </svg>
+                    </button>
                 </div>
             </div>
+
+                {/* Navigation Section - Only show on non-plugin routes */}
+                {!isPluginRoute && (
+                    <nav className="flex-1 px-4 py-6 overflow-y-auto sidebar-scroll">
+                        {pluginMenuItems.length > 0 && (
+                            <div>
+                                {!isCollapsed && (
+                                    <p className="text-gray-500 text-xs font-semibold uppercase tracking-wider px-3 mb-3">Plugins</p>
+                                )}
+                                <ul className="space-y-1">
+                                    {pluginMenuItems.map((item) => (
+                                        <li key={item.href}>
+                                            <Link
+                                                to={item.href}
+                                                className={`flex items-center px-3 py-3 rounded-xl transition-all duration-200 ${
+                                                    isActive(item.href) 
+                                                        ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-500/50' 
+                                                        : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+                                                } ${isCollapsed ? 'justify-center' : ''}`}
+                                            >
+                                                <span className="text-xl">{item.icon}</span>
+                                                {!isCollapsed && (
+                                                    <span className="ml-3 font-medium">{item.name}</span>
+                                                )}
+                                                {isActive(item.href) && !isCollapsed && (
+                                                    <div className="ml-auto w-2 h-2 bg-white rounded-full"></div>
+                                                )}
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                    </nav>
+                )}
+
+            {/* On plugin routes with sidebar components, show only plugin content in main nav area */}
+            {isPluginRoute && hasPluginSidebar && (
+                <nav className="flex-1 px-4 py-6 overflow-y-auto sidebar-scroll">
+                    <Suspense fallback={
+                        <div className="flex items-center justify-center h-32">
+                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-500"></div>
+                        </div>
+                    }>
+                        {(() => {
+                            const PluginSidebarComponent = pluginSidebarComponents[currentPlugin.name];
+                            return <PluginSidebarComponent collapsed={isCollapsed} />;
+                        })()}
+                    </Suspense>
+                </nav>
+            )}
+
+                {/* Plugin-specific sidebar components for non-plugin routes (if needed) */}
+                {!isPluginRoute && hasPluginSidebar && (
+                    <div className="border-t border-gray-200 p-4">
+                    <Suspense fallback={null}>
+                        {(() => {
+                            const PluginSidebarComponent = pluginSidebarComponents[currentPlugin.name];
+                            return <PluginSidebarComponent collapsed={isCollapsed} />;
+                        })()}
+                    </Suspense>
+                </div>
+            )}
         </div>
     )
 }

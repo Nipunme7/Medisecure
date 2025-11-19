@@ -3,11 +3,17 @@ Plugin loading and registration system
 """
 
 import os
+import sys
 import importlib
 from typing import Dict, List, Any
 from pathlib import Path
 
 from core.config import settings
+
+# Add project root to Python path to enable plugin imports
+_project_root = Path(__file__).parent.parent.parent
+if str(_project_root) not in sys.path:
+    sys.path.insert(0, str(_project_root))
 
 
 class PluginManager:
@@ -20,10 +26,12 @@ class PluginManager:
     
     def load_plugins(self):
         """Load all plugins from the plugins directory"""
-        plugins_dir = Path("plugins")
+        # Get plugins directory relative to backend (go up one level to project root)
+        current_dir = Path(__file__).parent.parent.parent  # Go from backend/core/plugin_loader.py to project root
+        plugins_dir = current_dir / "plugins"
         
         if not plugins_dir.exists():
-            print("⚠️  Plugins directory not found")
+            print(f"⚠️  Plugins directory not found at: {plugins_dir}")
             return
         
         for plugin_dir in plugins_dir.iterdir():

@@ -243,16 +243,32 @@ function UsersPage() {
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap">
                                         <div className="flex flex-wrap gap-1">
+                                            {/* System-level roles */}
                                             {user.roles && user.roles.length > 0 ? (
                                                 user.roles.map((role, index) => (
                                                     <span
-                                                        key={index}
+                                                        key={`system-${index}`}
                                                         className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
                                                     >
                                                         {role.name || 'No Role'}
                                                     </span>
                                                 ))
-                                            ) : (
+                                            ) : null}
+                                            {/* Clinical trial roles */}
+                                            {user.clinical_trial_roles && user.clinical_trial_roles.length > 0 ? (
+                                                user.clinical_trial_roles.map((role, index) => (
+                                                    <span
+                                                        key={`clinical-${index}`}
+                                                        className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800"
+                                                        title="Clinical Trial Role"
+                                                    >
+                                                        {role.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                                                    </span>
+                                                ))
+                                            ) : null}
+                                            {/* Show "No Roles" only if both are empty */}
+                                            {(!user.roles || user.roles.length === 0) && 
+                                             (!user.clinical_trial_roles || user.clinical_trial_roles.length === 0) && (
                                                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
                                                     No Roles
                                                 </span>

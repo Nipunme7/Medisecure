@@ -9,7 +9,6 @@ from contextlib import asynccontextmanager
 
 from core.config import settings
 from core.db import init_db
-from core.plugin_loader import load_plugins
 
 
 @asynccontextmanager
@@ -18,11 +17,40 @@ async def lifespan(app: FastAPI):
     # Startup
     print("🚀 Starting Modern UserSpice Backend...")
     
-    # Initialize database
+    # STEP 1: Load plugins FIRST (to import plugin models)
+    # This ensures plugin models are registered with Base.metadata
+    print("📦 Loading plugins...")
+    from core.plugin_loader import load_plugins, get_plugin_manager
+    load_plugins()
+    
+    # STEP 2: Register plugin routes
+    print("🔌 Registering plugin routes...")
+    plugin_manager = get_plugin_manager()
+    for plugin_route in plugin_manager.get_plugin_routes():
+        app.include_router(
+            plugin_route['router'],
+            prefix=plugin_route['prefix'],
+            tags=[f"plugin-{plugin_route['plugin']}"]
+        )
+        print(f"✅ Registered routes for plugin: {plugin_route['plugin']}")
+    
+    # STEP 3: Initialize database (creates tables for core + plugins)
+    print("🗄️  Initializing database...")
     await init_db()
     
-    # Load plugins
-    load_plugins()
+    # STEP 4: Initialize plugin permissions and roles
+    print("🔐 Initializing plugin permissions and roles...")
+    from core.db import SessionLocal
+    db = SessionLocal()
+    try:
+        # Initialize clinical plugin if it exists
+        try:
+            from plugins.clinical.backend.permissions import init_clinical_plugin
+            init_clinical_plugin(db)
+        except ImportError:
+            print("⚠️  Clinical plugin not found, skipping initialization")
+    finally:
+        db.close()
     
     print("✅ Backend started successfully!")
     

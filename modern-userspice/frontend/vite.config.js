@@ -13,7 +13,7 @@ export default defineConfig({
             '@hooks': path.resolve(__dirname, './src/hooks'),
             '@utils': path.resolve(__dirname, './src/utils'),
             '@store': path.resolve(__dirname, './src/store'),
-            '@plugins': path.resolve(__dirname, './src/plugins'),
+            '@plugins': path.resolve(__dirname, '../plugins'),  // Point to actual plugins directory
         },
     },
     server: {
@@ -22,6 +22,18 @@ export default defineConfig({
         watch: {
             usePolling: true,
         },
+        proxy: {
+            '/api': {
+                target: 'http://localhost:8000',
+                changeOrigin: true,
+                secure: false,
+            },
+            '/plugins': {
+                target: 'http://localhost:8000',
+                changeOrigin: true,
+                secure: false,
+            }
+        }
     },
     build: {
         outDir: 'dist',

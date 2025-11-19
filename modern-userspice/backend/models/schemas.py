@@ -64,6 +64,7 @@ class UserResponse(UserBase):
 class UserWithRoles(UserResponse):
     """User response with roles"""
     roles: List['RoleResponse'] = []
+    clinical_trial_roles: Optional[List[str]] = []  # Clinical trial roles (e.g., ["principal_investigator", "clinical_coordinator"])
 
 
 # Role schemas

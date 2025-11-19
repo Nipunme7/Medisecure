@@ -275,7 +275,7 @@
                             if (hasAdminRole) {
                                 log('Admin user detected!');
                                 log('');
-                                
+
                                 // Show choice dialog
                                 const choice = confirm(
                                     '✅ Login Successful!\n\n' +
@@ -314,7 +314,7 @@
                         log(`Error checking roles: ${roleError.message}`, true);
                         // Fallback to success page
                         setTimeout(() => {
-                            window.location.href = `success.html?token=${encodeURIComponent(accessToken)}`;
+                    window.location.href = `success.html?token=${encodeURIComponent(accessToken)}`;
                         }, 1500);
                     }
                 } else {

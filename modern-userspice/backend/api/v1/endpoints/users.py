@@ -49,8 +49,18 @@ async def get_users(
     
     # Convert to UserWithRoles format with roles
     from models.schemas import RoleResponse
+    
+    # Try to import clinical trial roles if plugin is available
+    clinical_trial_roles_available = False
+    try:
+        from plugins.clinical.backend.models import UserTrialRole as UserTrialRoleModel
+        clinical_trial_roles_available = True
+    except ImportError:
+        pass
+    
     result = []
     for user in users:
+        # System-level roles
         roles = [RoleResponse(**{
             "id": role.id,
             "name": role.name,
@@ -60,6 +70,20 @@ async def get_users(
             "created_at": role.created_at,
             "updated_at": role.updated_at
         }) for role in user.roles]
+        
+        # Clinical trial roles (if plugin is available)
+        clinical_trial_roles = []
+        if clinical_trial_roles_available:
+            try:
+                user_trial_roles = db.query(UserTrialRoleModel).filter(
+                    UserTrialRoleModel.user_id == user.id,
+                    UserTrialRoleModel.is_active == True
+                ).all()
+                # Get unique role values
+                clinical_trial_roles = list(set([str(utr.role.value) for utr in user_trial_roles]))
+            except Exception as e:
+                # If there's an error, just continue without clinical roles
+                pass
         
         result.append(UserWithRoles(
             id=user.id,
@@ -72,7 +96,8 @@ async def get_users(
             created_at=user.created_at,
             updated_at=user.updated_at,
             last_login=user.last_login,
-            roles=roles
+            roles=roles,
+            clinical_trial_roles=clinical_trial_roles
         ))
     
     return result
@@ -141,7 +166,48 @@ async def get_user(
             detail="User not found"
         )
     
-    return user
+    # Convert to UserWithRoles format with roles (including clinical trial roles)
+    from models.schemas import RoleResponse, UserWithRoles
+    
+    # System-level roles
+    roles = [RoleResponse(**{
+        "id": role.id,
+        "name": role.name,
+        "description": role.description,
+        "is_active": role.is_active,
+        "is_system_role": role.is_system_role,
+        "created_at": role.created_at,
+        "updated_at": role.updated_at
+    }) for role in user.roles]
+    
+    # Clinical trial roles (if plugin is available)
+    clinical_trial_roles = []
+    try:
+        from plugins.clinical.backend.models import UserTrialRole as UserTrialRoleModel
+        user_trial_roles = db.query(UserTrialRoleModel).filter(
+            UserTrialRoleModel.user_id == user.id,
+            UserTrialRoleModel.is_active == True
+        ).all()
+        # Get unique role values
+        clinical_trial_roles = list(set([str(utr.role.value) for utr in user_trial_roles]))
+    except (ImportError, Exception):
+        # If plugin not available or error, just continue without clinical roles
+        pass
+    
+    return UserWithRoles(
+        id=user.id,
+        email=user.email,
+        username=user.username,
+        full_name=user.full_name,
+        is_active=user.is_active,
+        is_verified=user.is_verified,
+        phone=user.phone,
+        created_at=user.created_at,
+        updated_at=user.updated_at,
+        last_login=user.last_login,
+        roles=roles,
+        clinical_trial_roles=clinical_trial_roles
+    )
 
 
 @router.put("/{user_id}", response_model=UserResponse)

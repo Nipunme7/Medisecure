@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 
-function Navbar() {
+function Navbar({ plugins = [] }) {
     const [isProfileOpen, setIsProfileOpen] = useState(false)
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
     const { user, logout } = useAuth()
@@ -19,6 +19,27 @@ function Navbar() {
         { name: 'Roles', href: '/roles', icon: '🔐' },
         { name: 'Settings', href: '/settings', icon: '⚙️' },
     ]
+    
+    // Build plugin navigation from plugins prop
+    const pluginNavigation = []
+    plugins.forEach(plugin => {
+        if (plugin.menu && plugin.menu.items) {
+            plugin.menu.items.forEach(item => {
+                pluginNavigation.push({
+                    name: item.label,
+                    href: item.path,
+                    icon: item.icon || '📦'
+                })
+            })
+        } else {
+            // Fallback: create menu item from plugin name
+            pluginNavigation.push({
+                name: plugin.display_name || plugin.name.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()),
+                href: `/${plugin.name}`,
+                icon: '📦'
+            })
+        }
+    })
 
     return (
         <nav className="bg-white shadow-sm border-b border-gray-200">
@@ -45,6 +66,26 @@ function Navbar() {
                                     {item.name}
                                 </Link>
                             ))}
+                            
+                            {/* Plugin Navigation */}
+                            {pluginNavigation.length > 0 && (
+                                <>
+                                    <div className="border-l border-gray-300 h-6 mx-2" />
+                                    {pluginNavigation.map((item) => (
+                                        <Link
+                                            key={item.name}
+                                            to={item.href}
+                                            className={`flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors ${location.pathname === item.href
+                                                    ? 'bg-blue-100 text-blue-700'
+                                                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                                                }`}
+                                        >
+                                            <span className="mr-2">{item.icon}</span>
+                                            {item.name}
+                                        </Link>
+                                    ))}
+                                </>
+                            )}
                         </div>
                     </div>
 
@@ -125,6 +166,28 @@ function Navbar() {
                                     {item.name}
                                 </Link>
                             ))}
+                            
+                            {/* Plugin Navigation (Mobile) */}
+                            {pluginNavigation.length > 0 && (
+                                <>
+                                    <div className="border-t border-gray-300 my-2" />
+                                    <div className="text-xs font-semibold text-gray-500 uppercase px-3 py-2">Plugins</div>
+                                    {pluginNavigation.map((item) => (
+                                        <Link
+                                            key={item.name}
+                                            to={item.href}
+                                            onClick={() => setIsMobileMenuOpen(false)}
+                                            className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${location.pathname === item.href
+                                                    ? 'bg-blue-100 text-blue-700'
+                                                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                                                }`}
+                                        >
+                                            <span className="mr-3">{item.icon}</span>
+                                            {item.name}
+                                        </Link>
+                                    ))}
+                                </>
+                            )}
                         </div>
                     </div>
                 )}

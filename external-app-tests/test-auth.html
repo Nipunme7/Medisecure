@@ -198,6 +198,10 @@
         let accessToken = null;
         let refreshToken = null;
 
+        // Get return URL from query parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const returnUrl = urlParams.get('returnUrl');
+
         function log(message, isError = false) {
             const result = document.getElementById('result');
             const timestamp = new Date().toLocaleTimeString();
@@ -245,7 +249,7 @@
                     accessToken = data.access_token;
                     refreshToken = data.refresh_token;
                     const user = data.user;
-                    
+
                     log(`Login successful! Token received.`);
                     log(`User: ${user.email} (${user.username})`);
                     updateLoginStatus();
@@ -255,23 +259,32 @@
                     localStorage.setItem('refresh_token', refreshToken);
                     localStorage.setItem('userEmail', user.email);
 
-                    // Check if user has admin role by fetching full user details with roles
+                    // Check if there's a return URL to redirect back to (PRIORITY)
+                    if (returnUrl) {
+                        log(`Redirecting back to ${returnUrl}...`);
+                        setTimeout(() => {
+                            window.location.href = returnUrl;
+                        }, 800);
+                        return; // Exit early, skip all other checks
+                    }
+
+                    // Only check roles if there's no return URL
                     log('Checking user roles...');
-                    
+
                     try {
                         const userResponse = await fetch(`${BASE_URL}/api/v1/auth/me`, {
                             headers: {
                                 'Authorization': `Bearer ${accessToken}`
                             }
                         });
-                        
+
                         const userData = await userResponse.json();
-                        
+
                         if (userResponse.ok && userData.roles) {
-                            const hasAdminRole = userData.roles.some(role => 
+                            const hasAdminRole = userData.roles.some(role =>
                                 role.name === 'admin' || role.name === 'Admin' || role.name === 'administrator'
                             );
-                            
+
                             if (hasAdminRole) {
                                 log('Admin user detected!');
                                 log('');
@@ -284,7 +297,7 @@
                                     'Click OK to go to Dashboard\n' +
                                     'Click Cancel to stay on Success page'
                                 );
-                                
+
                                 if (choice) {
                                     log('Redirecting to admin dashboard...');
                                     setTimeout(() => {
@@ -312,9 +325,13 @@
                         }
                     } catch (roleError) {
                         log(`Error checking roles: ${roleError.message}`, true);
-                        // Fallback to success page
+                        // Check if there's a return URL, otherwise fallback to success page
                         setTimeout(() => {
-                    window.location.href = `success.html?token=${encodeURIComponent(accessToken)}`;
+                            if (returnUrl) {
+                                window.location.href = returnUrl;
+                            } else {
+                                window.location.href = `success.html?token=${encodeURIComponent(accessToken)}`;
+                            }
                         }, 1500);
                     }
                 } else {

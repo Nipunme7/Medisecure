@@ -28,7 +28,7 @@ for (const [path, importFn] of Object.entries(pluginSidebarModules)) {
 function Sidebar({ plugins = [] }) {
     const location = useLocation()
     const [isCollapsed, setIsCollapsed] = useState(false)
-    
+
     // Check if we're on a plugin route that has sidebar components
     const currentPlugin = plugins.find(plugin => {
         const pluginPath = `/${plugin.name}`;
@@ -89,18 +89,18 @@ function Sidebar({ plugins = [] }) {
                                     <span className="text-white text-xl font-bold">M</span>
                                 </div>
                             )}
-                            <button
-                                onClick={() => setIsCollapsed(!isCollapsed)}
+                <button
+                    onClick={() => setIsCollapsed(!isCollapsed)}
                                 className="p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-all duration-200"
-                            >
-                        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                >
+                    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             {isCollapsed ? (
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                             ) : (
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                             )}
-                        </svg>
-                    </button>
+                    </svg>
+                </button>
                 </div>
             </div>
 
@@ -129,14 +129,14 @@ function Sidebar({ plugins = [] }) {
                                                 )}
                                                 {isActive(item.href) && !isCollapsed && (
                                                     <div className="ml-auto w-2 h-2 bg-white rounded-full"></div>
-                                                )}
-                                            </Link>
-                                        </li>
-                                    ))}
-                                </ul>
+                                )}
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
                             </div>
                         )}
-                    </nav>
+            </nav>
                 )}
 
             {/* On plugin routes with sidebar components, show only plugin content in main nav area */}
@@ -145,7 +145,7 @@ function Sidebar({ plugins = [] }) {
                     <Suspense fallback={
                         <div className="flex items-center justify-center h-32">
                             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-500"></div>
-                        </div>
+                    </div>
                     }>
                         {(() => {
                             const PluginSidebarComponent = pluginSidebarComponents[currentPlugin.name];
@@ -153,7 +153,7 @@ function Sidebar({ plugins = [] }) {
                         })()}
                     </Suspense>
                 </nav>
-            )}
+                                )}
 
                 {/* Plugin-specific sidebar components for non-plugin routes (if needed) */}
                 {!isPluginRoute && hasPluginSidebar && (

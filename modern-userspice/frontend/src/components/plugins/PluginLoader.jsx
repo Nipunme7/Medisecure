@@ -1,4 +1,4 @@
-import React, { lazy, Suspense } from 'react'
+import React, { lazy, Suspense, useRef, useEffect } from 'react'
 
 /**
  * Component loader for plugins
@@ -14,121 +14,38 @@ import React, { lazy, Suspense } from 'react'
 
 // Auto-discover all plugin components using Vite's glob import
 // Try alias first (works in Sidebar.jsx), then relative path as fallback
-const pluginComponentModulesAlias = import.meta.glob('@plugins/*/frontend/components/*.jsx', { 
+const pluginComponentModulesAlias = import.meta.glob('@plugins/*/frontend/components/*.jsx', {
     eager: false,
     import: 'default'
 })
 
 // Fallback: relative path from current file location
 // From frontend/src/components/plugins/ -> ../../../../plugins/
-const pluginComponentModulesRel = import.meta.glob('../../../../plugins/*/frontend/components/*.jsx', { 
+const pluginComponentModulesRel = import.meta.glob('../../../../plugins/*/frontend/components/*.jsx', {
     eager: false,
     import: 'default'
 })
 
 // Use whichever one found modules (prefer alias)
-const pluginComponentModules = Object.keys(pluginComponentModulesAlias).length > 0 
-    ? pluginComponentModulesAlias 
+const pluginComponentModules = Object.keys(pluginComponentModulesAlias).length > 0
+    ? pluginComponentModulesAlias
     : pluginComponentModulesRel
 
-// Debug log to see what was discovered
-console.log('📦 Plugin component discovery:', {
-    totalModules: Object.keys(pluginComponentModules).length,
-    aliasFound: Object.keys(pluginComponentModulesAlias).length,
-    relativeFound: Object.keys(pluginComponentModulesRel).length,
-    modulePaths: Object.keys(pluginComponentModules).slice(0, 5)
-})
+// Debug log to see what was discovered (only log once during development)
+if (import.meta.env.DEV) {
+    console.log('📦 Plugin component discovery:', {
+        totalModules: Object.keys(pluginComponentModules).length,
+        aliasFound: Object.keys(pluginComponentModulesAlias).length,
+        relativeFound: Object.keys(pluginComponentModulesRel).length,
+        modulePaths: Object.keys(pluginComponentModules).slice(0, 5)
+    })
+}
 
 // Build component map from discovered modules
 // Format: { pluginName: { ComponentName: lazy(...) } }
 const pluginComponentMap = {}
 
-// Temporary fallback: manual mapping for clinical plugin if glob doesn't work
-// This ensures the plugin works even if glob discovery fails
-// React.lazy() requires a function that returns a Promise resolving to { default: Component }
-const clinicalLayoutFallback = lazy(() => {
-    // Try with explicit .jsx extension first, then without
-    return import('@plugins/clinical/frontend/components/ClinicalLayout.jsx')
-        .catch(() => import('@plugins/clinical/frontend/components/ClinicalLayout'))
-        .then(module => {
-            console.log('✅ ClinicalLayout imported:', module);
-            // Check all possible export formats
-            if (!module) {
-                console.error('❌ ClinicalLayout module is null/undefined');
-                throw new Error('ClinicalLayout module is null/undefined');
-            }
-            // Try default export first, then named export, then the module itself
-            const Component = module.default || module.ClinicalLayout || module;
-            if (!Component || typeof Component !== 'function') {
-                console.error('❌ ClinicalLayout module:', module);
-                console.error('❌ Component type:', typeof Component);
-                throw new Error('ClinicalLayout not exported as default');
-            }
-            // Ensure we return { default: Component }
-            return { default: Component };
-        })
-        .catch((error) => {
-            console.error('❌ Failed to load ClinicalLayout:', error);
-            // Return a valid component instead of undefined
-            return Promise.resolve({ 
-                default: () => (
-                    <div className="p-6">
-                        <h1 className="text-2xl font-bold text-gray-900 mb-4">Clinical Plugin</h1>
-                        <p className="text-gray-600">ClinicalLayout component not found.</p>
-                        <p className="text-sm text-red-600 mt-2">Error: {error.message}</p>
-                    </div>
-                )
-            });
-        });
-})
-
-const clinicalDashboardFallback = lazy(() => {
-    return import('@plugins/clinical/frontend/components/ClinicalDashboard.jsx')
-        .catch(() => import('@plugins/clinical/frontend/components/ClinicalDashboard'))
-        .then(module => {
-            console.log('✅ ClinicalDashboard imported:', module);
-            // Check all possible export formats
-            if (!module) {
-                console.error('❌ ClinicalDashboard module is null/undefined');
-                throw new Error('ClinicalDashboard module is null/undefined');
-            }
-            // Try default export first, then named export, then the module itself
-            const Component = module.default || module.ClinicalDashboard || module;
-            if (!Component || typeof Component !== 'function') {
-                console.error('❌ ClinicalDashboard module:', module);
-                console.error('❌ Component type:', typeof Component);
-                throw new Error('ClinicalDashboard not exported as default');
-            }
-            // Ensure we return { default: Component }
-            return { default: Component };
-        })
-        .catch((error) => {
-            console.error('❌ Failed to load ClinicalDashboard:', error);
-            return Promise.resolve({ 
-                default: () => (
-                    <div className="p-6">
-                        <h1 className="text-2xl font-bold text-gray-900 mb-4">Clinical Plugin</h1>
-                        <p className="text-gray-600">ClinicalDashboard component not found.</p>
-                        <p className="text-sm text-red-600 mt-2">Error: {error.message}</p>
-                    </div>
-                )
-            });
-        });
-})
-
-// Always add clinical fallback to ensure it's available
-// This ensures the plugin works even if glob discovery fails
-if (!pluginComponentMap['clinical']) {
-    pluginComponentMap['clinical'] = {};
-}
-// Only add if not already present (don't override if glob found it)
-if (!pluginComponentMap['clinical']['Layout']) {
-    pluginComponentMap['clinical']['Layout'] = clinicalLayoutFallback;
-}
-if (!pluginComponentMap['clinical']['Dashboard']) {
-    pluginComponentMap['clinical']['Dashboard'] = clinicalDashboardFallback;
-}
-
+// Auto-discover and map all plugin components dynamically
 for (const [path, importFn] of Object.entries(pluginComponentModules)) {
     // Extract plugin name and component name from path
     // Handle relative paths like: ../../../../plugins/clinical/frontend/components/ClinicalDashboard.jsx
@@ -144,26 +61,35 @@ for (const [path, importFn] of Object.entries(pluginComponentModules)) {
             .trim()
             .replace(/\s+/g, '') // Remove spaces
             || componentFileName
-        
-        // Normalize component names - prefer Layout over Dashboard if both exist
+
+        // Normalize component names - map common patterns to standard names
         let normalizedComponentName = componentFileName
         if (componentFileName.includes('Layout')) {
             normalizedComponentName = 'Layout'
         } else if (componentFileName.includes('Dashboard')) {
             normalizedComponentName = 'Dashboard'
+        } else if (componentFileName.includes('AdminPage') || componentFileName.includes('Admin')) {
+            normalizedComponentName = 'AdminPage'
         } else {
+            // Remove common prefixes (Clinical, Plugin) and normalize
             normalizedComponentName = componentFileName
+                .replace(/^(Clinical|Plugin)/, '') // Remove prefixes
+                .replace(/([A-Z])/g, ' $1') // Add spaces
+                .trim()
+                .replace(/\s+/g, '') // Remove spaces
+                || componentFileName
         }
-        
+
         if (!pluginComponentMap[pluginName]) {
             pluginComponentMap[pluginName] = {}
         }
-        
+
         pluginComponentMap[pluginName][normalizedComponentName] = lazy(() => {
+            console.log(`🔄 Attempting to load ${pluginName}.${normalizedComponentName} from:`, path);
             // importFn is already a function that returns a promise
             return importFn()
                 .then(module => {
-                    console.log(`✅ ${pluginName}.${normalizedComponentName} imported:`, module);
+                    console.log(`✅ ${pluginName}.${normalizedComponentName} imported successfully:`, module);
                     // Check all possible export formats
                     if (!module) {
                         console.error(`❌ ${pluginName}.${normalizedComponentName} module is null/undefined`);
@@ -176,11 +102,13 @@ for (const [path, importFn] of Object.entries(pluginComponentModules)) {
                         console.warn(`⚠️ Component:`, Component, `Type:`, typeof Component);
                         throw new Error(`${normalizedComponentName} does not have a valid default export`);
                     }
+                    console.log(`✅ ${pluginName}.${normalizedComponentName} component ready`);
                     // Always ensure we return { default: Component }
                     return { default: Component };
                 })
                 .catch((error) => {
-                    console.error(`❌ Failed to load ${pluginName}.${normalizedComponentName}:`, error);
+                    console.error(`❌ Failed to load ${pluginName}.${normalizedComponentName} from ${path}:`, error);
+                    console.error(`❌ Error stack:`, error.stack);
                     // Return a fallback component instead of undefined
                     return Promise.resolve({
                         default: () => (
@@ -189,9 +117,10 @@ for (const [path, importFn] of Object.entries(pluginComponentModules)) {
                                     {pluginName} Plugin
                                 </h1>
                                 <p className="text-gray-600">
-                                    Component "{normalizedComponentName}" not found.
+                                    Component "{normalizedComponentName}" failed to load.
                                 </p>
                                 <p className="text-sm text-red-600 mt-2">Error: {error.message}</p>
+                                <p className="text-xs text-gray-400 mt-1">Path: {path}</p>
                             </div>
                         )
                     });
@@ -200,18 +129,42 @@ for (const [path, importFn] of Object.entries(pluginComponentModules)) {
     }
 }
 
+// Wrapper component to catch import/load errors
+function ComponentWrapper({ Component, pluginName, componentName }) {
+    React.useEffect(() => {
+        console.log(`🔍 Attempting to render ${pluginName}.${componentName}`)
+        // Check if Component is a lazy component
+        if (Component && Component._payload && Component._payload._status) {
+            console.log(`📦 Lazy component status:`, Component._payload._status)
+        }
+    }, [Component, pluginName, componentName])
+
+    try {
+        return <Component />
+    } catch (error) {
+        console.error(`❌ Error rendering ${pluginName}.${componentName}:`, error)
+        throw error
+    }
+}
+
 export function PluginLoader({ pluginName, componentName = 'Layout' }) {
-    // Debug: Log discovered plugins
-    console.log('🔍 PluginLoader:', {
-        requestedPlugin: pluginName,
-        discoveredPlugins: Object.keys(pluginComponentMap),
-        allModules: Object.keys(pluginComponentModules).slice(0, 5)
-    })
-    
+    // Debug: Log discovered plugins (only in development, and only once per component mount)
+    const loggedRef = useRef(false)
+    useEffect(() => {
+        if (import.meta.env.DEV && !loggedRef.current) {
+            console.log('🔍 PluginLoader:', {
+                requestedPlugin: pluginName,
+                discoveredPlugins: Object.keys(pluginComponentMap),
+                componentName
+            })
+            loggedRef.current = true
+        }
+    }, [pluginName, componentName])
+
     // Get component from auto-discovered map
     // Try Layout first (preferred), then Dashboard, then specified componentName
     const pluginComponents = pluginComponentMap[pluginName]
-    
+
     if (!pluginComponents) {
         return (
             <div className="p-6">
@@ -231,18 +184,26 @@ export function PluginLoader({ pluginName, componentName = 'Layout' }) {
         )
     }
 
-    // Try Layout first (preferred), then Dashboard, then specified componentName
-    const Component = pluginComponents['Layout'] || pluginComponents['Dashboard'] || pluginComponents[componentName]
+    // Prioritize the requested componentName, then fall back to Layout/Dashboard
+    const Component = pluginComponents[componentName] || pluginComponents['Layout'] || pluginComponents['Dashboard']
 
-    console.log('🔍 PluginLoader component check:', {
-        pluginName,
-        componentName,
-        hasLayout: !!pluginComponents['Layout'],
-        hasDashboard: !!pluginComponents['Dashboard'],
-        hasComponent: !!pluginComponents[componentName],
-        selectedComponent: Component ? 'found' : 'missing',
-        componentType: Component ? typeof Component : 'undefined'
-    })
+    // Only log component check in development and only once
+    const componentCheckLogged = useRef(false)
+    useEffect(() => {
+        if (import.meta.env.DEV && !componentCheckLogged.current && Component) {
+            console.log('🔍 PluginLoader component check:', {
+                pluginName,
+                componentName,
+                availableComponents: Object.keys(pluginComponents),
+                hasLayout: !!pluginComponents['Layout'],
+                hasDashboard: !!pluginComponents['Dashboard'],
+                hasAdminPage: !!pluginComponents['AdminPage'],
+                hasRequestedComponent: !!pluginComponents[componentName],
+                selectedComponent: Component ? 'found' : 'missing'
+            })
+            componentCheckLogged.current = true
+        }
+    }, [pluginName, componentName, Component, pluginComponents])
 
     if (!Component) {
         return (
@@ -287,12 +248,13 @@ export function PluginLoader({ pluginName, componentName = 'Layout' }) {
                     <div className="text-center">
                         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
                         <p className="text-gray-600">Loading {pluginName} plugin...</p>
+                        <p className="text-sm text-gray-400 mt-2">Component: {componentName}</p>
                     </div>
                 </div>
             }
         >
             <ErrorBoundary pluginName={pluginName}>
-                <Component />
+                <ComponentWrapper Component={Component} pluginName={pluginName} componentName={componentName} />
             </ErrorBoundary>
         </Suspense>
     )

@@ -48,13 +48,26 @@ class ApiService {
      */
     async request(endpoint, options = {}) {
         const url = `${this.baseURL}${endpoint}`;
+        
+        // Add timeout to all requests (default 10 seconds, can be overridden)
+        const timeoutMs = options.timeout || 10000
+        const controller = new AbortController()
+        const timeoutId = setTimeout(() => {
+            console.warn(`⚠️ API request timeout after ${timeoutMs}ms: ${endpoint}`)
+            controller.abort()
+        }, timeoutMs)
+        
         const config = {
             headers: this.getHeaders(),
             ...options,
+            signal: controller.signal,
         };
+        // Remove timeout from config (not a valid fetch option)
+        delete config.timeout
 
         try {
             const response = await fetch(url, config);
+            clearTimeout(timeoutId) // Clear timeout if request completes
 
             // Handle 204 No Content responses (no body to parse)
             if (response.status === 204) {
@@ -101,6 +114,7 @@ class ApiService {
                 }
                 data = JSON.parse(text);
             } catch (parseError) {
+                clearTimeout(timeoutId) // Clear timeout on error
                 // If parsing fails and response is OK, treat as success
                 if (response.ok) {
                     return { success: true };
@@ -117,17 +131,17 @@ class ApiService {
                     console.log('Token expired/invalid, attempting refresh...');
                     const refreshResult = await this.refreshToken(refreshToken);
 
-                    if (refreshResult.success) {
-                        // Retry the original request with new token
-                        config.headers = this.getHeaders();
-                        const retryResponse = await fetch(url, config);
+                if (refreshResult.success) {
+                    // Retry the original request with new token
+                    config.headers = this.getHeaders();
+                    const retryResponse = await fetch(url, config);
 
-                        if (!retryResponse.ok) {
+                    if (!retryResponse.ok) {
                             try {
                                 const retryText = await retryResponse.text();
                                 if (retryText) {
                                     const retryData = JSON.parse(retryText);
-                                    throw new Error(retryData.detail || `HTTP ${retryResponse.status}: ${retryResponse.statusText}`);
+                        throw new Error(retryData.detail || `HTTP ${retryResponse.status}: ${retryResponse.statusText}`);
                                 } else {
                                     throw new Error(`HTTP ${retryResponse.status}: ${retryResponse.statusText}`);
                                 }
@@ -147,18 +161,20 @@ class ApiService {
                         }
                         
                         return JSON.parse(retryText);
-                    } else {
-                        // Refresh failed, redirect to login
-                        this.setToken(null);
-                        localStorage.removeItem('refresh_token');
-                        window.location.href = '/login';
-                        throw new Error('Session expired. Please log in again.');
+                } else {
+                    // Refresh failed, redirect to login
+                    this.setToken(null);
+                    localStorage.removeItem('refresh_token');
+                    window.location.href = '/login';
+                    throw new Error('Session expired. Please log in again.');
                     }
                 } else {
                     // No refresh token or different 401 error
                     throw new Error(data.detail || 'Unauthorized. Please log in again.');
                 }
             }
+            
+            clearTimeout(timeoutId) // Clear timeout after parsing
 
             if (!response.ok) {
                 // Handle validation errors (422) - they often have detailed error info
@@ -186,7 +202,17 @@ class ApiService {
 
             return data;
         } catch (error) {
+            // Make sure to clear timeout on any error
+            if (typeof timeoutId !== 'undefined') {
+                clearTimeout(timeoutId)
+            }
             console.error('API request failed:', error);
+            
+            // Handle AbortError (timeout)
+            if (error.name === 'AbortError') {
+                throw new Error(`Request timeout: ${endpoint} did not respond within ${timeoutMs}ms`);
+            }
+            
             throw error;
         }
     }

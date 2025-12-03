@@ -243,34 +243,22 @@ function UsersPage() {
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap">
                                         <div className="flex flex-wrap gap-1">
-                                            {/* System-level roles */}
-                                            {user.roles && user.roles.length > 0 ? (
-                                                user.roles.map((role, index) => (
+                                            {/* System-level roles only (core roles, no plugin roles) */}
+                                            {user.roles && user.roles.filter(role => !role.plugin_name).length > 0 ? (
+                                                user.roles.filter(role => !role.plugin_name).map((role, index) => (
                                                     <span
                                                         key={`system-${index}`}
                                                         className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
+                                                        title={role.description || 'System role'}
                                                     >
                                                         {role.name || 'No Role'}
                                                     </span>
                                                 ))
                                             ) : null}
-                                            {/* Clinical trial roles */}
-                                            {user.clinical_trial_roles && user.clinical_trial_roles.length > 0 ? (
-                                                user.clinical_trial_roles.map((role, index) => (
-                                                    <span
-                                                        key={`clinical-${index}`}
-                                                        className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800"
-                                                        title="Clinical Trial Role"
-                                                    >
-                                                        {role.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
-                                                    </span>
-                                                ))
-                                            ) : null}
-                                            {/* Show "No Roles" only if both are empty */}
-                                            {(!user.roles || user.roles.length === 0) && 
-                                             (!user.clinical_trial_roles || user.clinical_trial_roles.length === 0) && (
+                                            {/* Show "No Roles" only if system roles are empty */}
+                                            {(!user.roles || user.roles.filter(role => !role.plugin_name).length === 0) && (
                                                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                                                    No Roles
+                                                    No System Roles
                                                 </span>
                                             )}
                                             <button
@@ -408,9 +396,11 @@ function UsersPage() {
 
                         <div className="space-y-3">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">Add Role</label>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">Add Role (System Roles Only)</label>
                                 <div className="flex flex-wrap gap-2">
-                                    {roles.map((role) => {
+                                    {roles
+                                        .filter(role => !role.plugin_name) // Only show core roles (plugin_name is null/undefined)
+                                        .map((role) => {
                                         const hasRole = selectedUser.roles?.some(r => r.id === role.id)
                                         return (
                                             <button
@@ -429,13 +419,19 @@ function UsersPage() {
                                         )
                                     })}
                                 </div>
+                                {roles.filter(role => role.plugin_name).length > 0 && (
+                                    <p className="mt-2 text-xs text-gray-500">
+                                        Note: Plugin-specific roles (e.g., Principal Investigator, Clinical Coordinator) are managed through their respective plugin interfaces.
+                                    </p>
+                                )}
                             </div>
 
-                            {selectedUser.roles && selectedUser.roles.length > 0 && (
+                            {/* Current Roles - System-level roles only (no plugin roles) */}
+                            {selectedUser.roles && selectedUser.roles.filter(role => !role.plugin_name).length > 0 && (
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-2">Current Roles</label>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">Current Roles (System)</label>
                                     <div className="flex flex-wrap gap-2">
-                                        {selectedUser.roles.map((role) => (
+                                        {selectedUser.roles.filter(role => !role.plugin_name).map((role) => (
                                             <button
                                                 key={role.id}
                                                 type="button"
@@ -446,6 +442,14 @@ function UsersPage() {
                                             </button>
                                         ))}
                                     </div>
+                                </div>
+                            )}
+
+                            {/* Show message if no system roles */}
+                            {(!selectedUser.roles || selectedUser.roles.filter(role => !role.plugin_name).length === 0) && (
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">Current Roles</label>
+                                    <p className="text-sm text-gray-500">No system roles assigned</p>
                                 </div>
                             )}
                         </div>

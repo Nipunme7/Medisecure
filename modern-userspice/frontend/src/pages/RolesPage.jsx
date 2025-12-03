@@ -179,7 +179,8 @@ function RolesPage() {
             )}
 
             <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-                {roles.map((role) => (
+                {/* Filter out plugin roles - only show core system roles in main Roles page */}
+                {roles.filter(role => !role.plugin_name).map((role) => (
                     <div key={role.id} className="card">
                         <div className="flex justify-between items-start mb-4">
                             <div>

@@ -42,23 +42,43 @@ class PluginManager:
         """Load a specific plugin"""
         try:
             plugin_path = f"plugins.{plugin_name}"
+            backend_loaded = False
+            frontend_loaded = False
             
             # Load backend plugin
             backend_path = f"{plugin_path}.backend"
             if self._plugin_module_exists(backend_path):
-                backend_module = importlib.import_module(backend_path)
-                self._register_backend_plugin(plugin_name, backend_module)
+                try:
+                    backend_module = importlib.import_module(backend_path)
+                    self._register_backend_plugin(plugin_name, backend_module)
+                    backend_loaded = True
+                except Exception as e:
+                    print(f"⚠️  Failed to load backend for plugin '{plugin_name}': {e}")
             
             # Load frontend plugin
             frontend_path = f"{plugin_path}.frontend"
             if self._plugin_module_exists(frontend_path):
-                frontend_module = importlib.import_module(frontend_path)
-                self._register_frontend_plugin(plugin_name, frontend_module)
+                try:
+                    frontend_module = importlib.import_module(frontend_path)
+                    self._register_frontend_plugin(plugin_name, frontend_module)
+                    frontend_loaded = True
+                except Exception as e:
+                    print(f"⚠️  Failed to load frontend for plugin '{plugin_name}': {e}")
             
-            print(f"✅ Plugin '{plugin_name}' loaded successfully")
+            # Only print success if at least one part was loaded
+            if backend_loaded or frontend_loaded:
+                parts = []
+                if backend_loaded:
+                    parts.append("backend")
+                if frontend_loaded:
+                    parts.append("frontend")
+                print(f"✅ Plugin '{plugin_name}' loaded successfully ({', '.join(parts)})")
+            # If neither loaded, silently skip (plugin directory might exist but not be a valid plugin)
             
         except Exception as e:
-            print(f"❌ Failed to load plugin '{plugin_name}': {e}")
+            # Only show error if it's not an ImportError (which is expected for missing modules)
+            if not isinstance(e, ImportError):
+                print(f"⚠️  Unexpected error loading plugin '{plugin_name}': {e}")
     
     def _plugin_module_exists(self, module_path: str) -> bool:
         """Check if plugin module exists"""

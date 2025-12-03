@@ -59,7 +59,8 @@ class RoleService:
         role = Role(
             name=role_data.name,
             description=role_data.description,
-            is_system_role=False
+            is_system_role=getattr(role_data, 'is_system_role', False),
+            plugin_name=getattr(role_data, 'plugin_name', None)
         )
         
         self.db.add(role)

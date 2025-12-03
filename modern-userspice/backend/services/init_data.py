@@ -87,7 +87,7 @@ def create_default_roles(db: Session):
         existing_role = db.query(Role).filter(Role.name == role_data["name"]).first()
         if not existing_role:
             permissions_list = role_data.pop("permissions")
-            role = Role(**role_data)
+            role = Role(**role_data, plugin_name=None)  # Core roles have no plugin_name
             db.add(role)
             db.commit()
             db.refresh(role)
@@ -98,6 +98,11 @@ def create_default_roles(db: Session):
                     role.permissions.append(perm_dict[perm_name])
             
             db.commit()
+        else:
+            # Update existing role to ensure plugin_name is None for core roles
+            if existing_role.plugin_name is not None:
+                existing_role.plugin_name = None
+                db.commit()
     
     print("✅ Default roles created")
 

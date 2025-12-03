@@ -26,6 +26,7 @@ class Role(Base):
     description = Column(Text, nullable=True)
     is_active = Column(Boolean, default=True)
     is_system_role = Column(Boolean, default=False)  # System roles cannot be deleted
+    plugin_name = Column(String(100), nullable=True, index=True)  # Plugin that created this role (None = core app)
     
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now())

@@ -43,12 +43,55 @@ async def lifespan(app: FastAPI):
     from core.db import SessionLocal
     db = SessionLocal()
     try:
-        # Initialize clinical plugin if it exists
-        try:
-            from plugins.clinical.backend.permissions import init_clinical_plugin
-            init_clinical_plugin(db)
-        except ImportError:
-            print("⚠️  Clinical plugin not found, skipping initialization")
+        # Dynamically initialize permissions for all loaded plugins
+        plugin_manager = get_plugin_manager()
+        for plugin_name in plugin_manager.list_plugins():
+            plugin = plugin_manager.get_plugin(plugin_name)
+            if plugin and 'backend_module' in plugin:
+                backend_module = plugin['backend_module']
+                # Check for init function (can be named init_{plugin_name}_plugin or init_plugin)
+                init_function = None
+                if hasattr(backend_module, f'init_{plugin_name}_plugin'):
+                    init_function = getattr(backend_module, f'init_{plugin_name}_plugin')
+                elif hasattr(backend_module, 'init_plugin'):
+                    init_function = getattr(backend_module, 'init_plugin')
+                elif hasattr(backend_module, 'permissions'):
+                    # Check if permissions module has init function
+                    try:
+                        from importlib import import_module
+                        permissions_module = import_module(f'plugins.{plugin_name}.backend.permissions')
+                        if hasattr(permissions_module, f'init_{plugin_name}_plugin'):
+                            init_function = getattr(permissions_module, f'init_{plugin_name}_plugin')
+                        elif hasattr(permissions_module, 'init_plugin'):
+                            init_function = getattr(permissions_module, 'init_plugin')
+                    except ImportError:
+                        pass
+                
+                if init_function:
+                    try:
+                        print(f"  🔐 Initializing {plugin_name} plugin permissions...")
+                        
+                        # Get roles count before initialization (to identify new roles)
+                        from models.role import Role
+                        roles_before = {r.name for r in db.query(Role).all()}
+                        
+                        # Run plugin initialization
+                        init_function(db)
+                        db.commit()  # Ensure changes are committed
+                        
+                        # Get roles after initialization and update plugin_name for new roles
+                        roles_after = db.query(Role).all()
+                        for role in roles_after:
+                            # If role was created during init (not in before) and doesn't have plugin_name set
+                            if role.name not in roles_before and role.plugin_name is None:
+                                role.plugin_name = plugin_name
+                                print(f"    📝 Set plugin_name='{plugin_name}' for role '{role.name}'")
+                        
+                        db.commit()
+                        print(f"  ✅ {plugin_name} plugin permissions initialized")
+                    except Exception as e:
+                        print(f"  ⚠️  Failed to initialize {plugin_name} plugin permissions: {e}")
+                        db.rollback()
     finally:
         db.close()
     

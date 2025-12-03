@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { useClinicalTrial } from '../../../../frontend/src/contexts/ClinicalTrialContext';
+import { useClinicalTrial } from '../contexts/ClinicalTrialContext';
 import { useAuth } from '../../../../frontend/src/contexts/AuthContext';
 import apiService from '../../../../frontend/src/services/api';
 
@@ -307,10 +307,10 @@ function ClinicalDashboard() {
 
     // Early returns - MUST be after all hooks
     if (!selectedTrial) {
-        return (
-            <div className="space-y-6">
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Clinical Dashboard</h1>
+    return (
+        <div className="space-y-6">
+            <div>
+                <h1 className="text-2xl font-bold text-gray-900">Clinical Dashboard</h1>
                     <p className="text-gray-600">Please select a trial from the sidebar to view your dashboard</p>
                 </div>
             </div>
@@ -356,7 +356,7 @@ function ClinicalDashboard() {
                         )}
                     </p>
                 </div>
-            </div>
+                </div>
 
             {/* Dashboard Content */}
             <>
@@ -368,7 +368,7 @@ function ClinicalDashboard() {
                         Total subjects enrolled in {currentTrial?.trial_id || 'selected trial'}
                     </p>
                 </div>
-                
+
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     {/* Total Subjects Card */}
                     <div className="lg:col-span-1">
@@ -376,8 +376,8 @@ function ClinicalDashboard() {
                             <div className="flex items-center justify-between mb-4">
                                 <div className="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center shadow-md">
                                     <span className="text-white text-2xl">👥</span>
-                                </div>
-                            </div>
+                </div>
+            </div>
                             <h3 className="text-sm font-semibold text-blue-900 mb-1">Total Subjects</h3>
                             <p className="text-4xl font-bold text-blue-600 mb-2">{totalSubjects}</p>
                             <p className="text-xs text-blue-700">Enrolled in trial</p>
@@ -414,7 +414,7 @@ function ClinicalDashboard() {
                                     <p className="text-sm text-gray-400 mt-2">Subjects will appear here once enrolled</p>
                                 </div>
                             )}
-                        </div>
+                    </div>
                     </div>
                 </div>
             </div>
@@ -663,8 +663,7 @@ function ClinicalDashboard() {
                     </div>
                 </div>
             )}
-                </>
-            )}
+            </>
         </div>
     );
 }

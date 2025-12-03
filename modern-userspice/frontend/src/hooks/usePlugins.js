@@ -26,20 +26,41 @@ export function usePlugins() {
                 headers['Authorization'] = `Bearer ${token}`
             }
 
-            const response = await fetch('/api/v1/plugins/', { headers })
+            // Add timeout to prevent hanging indefinitely
+            const controller = new AbortController()
+            const timeoutId = setTimeout(() => {
+                console.warn('⚠️ Plugin API request timeout after 5 seconds')
+                controller.abort()
+            }, 5000) // 5 second timeout (reduced from 10)
+
+            const response = await fetch('/api/v1/plugins/', { 
+                headers,
+                signal: controller.signal 
+            })
+
+            clearTimeout(timeoutId)
 
             if (!response.ok) {
-                throw new Error(`Failed to load plugins: ${response.statusText}`)
+                throw new Error(`Failed to load plugins: ${response.status} ${response.statusText}`)
             }
 
             const data = await response.json()
             setPlugins(data || [])
         } catch (err) {
             console.error('Failed to load plugins:', err)
-            setError(err.message)
-            // Don't break the app if plugins fail to load
+            if (err.name === 'AbortError' || err.message.includes('timeout')) {
+                console.warn('⚠️ Plugin loading timed out - continuing without plugins')
+                setError('Backend not responding - continuing without plugins')
+            } else if (err.message.includes('Failed to fetch') || err.message.includes('network')) {
+                console.warn('⚠️ Network error - backend may not be running')
+                setError('Cannot connect to backend - check if server is running')
+            } else {
+                setError(err.message)
+            }
+            // Don't break the app if plugins fail to load - set empty array and continue
             setPlugins([])
         } finally {
+            // Always set loading to false, even on error
             setLoading(false)
         }
     }

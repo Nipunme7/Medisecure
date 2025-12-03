@@ -78,8 +78,9 @@ def create_clinical_roles(db: Session):
     roles_data = [
         {
             "name": "clinical_admin",
-            "description": "Administrator for Clinical Trials module",
+            "description": "Administrator for Clinical Trials module - Full access to all trials and system management",
             "is_system_role": False,
+            "plugin_name": "clinical",  # Track that this is a clinical plugin role
             "permissions": [
                 "clinical.access",
                 "clinical.trials.create",
@@ -92,37 +93,19 @@ def create_clinical_roles(db: Session):
             ]
         },
         {
-            "name": "principal_investigator",
-            "description": "Manages specific clinical trials",
+            "name": "clinical_viewer",
+            "description": "Viewer for Clinical Trials module - Read-only access to all trials",
             "is_system_role": False,
-            "permissions": [
-                "clinical.access",
-                "clinical.trials.read",
-                "clinical.trials.update",
-                "clinical.trials.manage",
-                "clinical.trials.manage_users"
-            ]
-        },
-        {
-            "name": "clinical_coordinator",
-            "description": "Coordinates patient activities and data collection for trials",
-            "is_system_role": False,
-            "permissions": [
-                "clinical.access",
-                "clinical.trials.read",
-                "clinical.trials.manage_users"
-            ]
-        },
-        {
-            "name": "data_analyst",
-            "description": "Analyzes data from clinical trials (read-only)",
-            "is_system_role": False,
+            "plugin_name": "clinical",  # Track that this is a clinical plugin role
             "permissions": [
                 "clinical.access",
                 "clinical.trials.read",
                 "clinical.user_trials.read_all"
             ]
         }
+        # Note: All other roles (principal_investigator, clinical_coordinator, data_analyst, etc.)
+        # are trial-specific assignments only, not system roles.
+        # They are defined in UserTrialRoleEnum in models.py and assigned per-trial.
     ]
 
     for role_data in roles_data:
@@ -143,6 +126,12 @@ def create_clinical_roles(db: Session):
             db.commit()
             print(f"✅ Created role: {role_data['name']}")
         else:
+            # Update existing role - set plugin_name if not set
+            if 'plugin_name' in role_data and existing_role.plugin_name != role_data['plugin_name']:
+                existing_role.plugin_name = role_data['plugin_name']
+                db.commit()
+                print(f"✅ Updated role {role_data['name']}: set plugin_name to '{role_data['plugin_name']}'")
+            
             # Update existing role permissions if needed
             permissions_to_add = [
                 perm_name for perm_name in role_data["permissions"]

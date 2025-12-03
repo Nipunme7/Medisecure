@@ -12,7 +12,7 @@ import ClinicalSidebar from './ClinicalSidebar';
 function ClinicalAdminPage() {
     const { user } = useAuth();
     const navigate = useNavigate();
-    const [adminTab, setAdminTab] = useState('trials'); // 'trials', 'subjects', 'users'
+    const [adminTab, setAdminTab] = useState('trials'); // 'trials', 'subjects', 'users', 'system-roles'
     const [trials, setTrials] = useState([]);
     const [loading, setLoading] = useState(true);
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -160,7 +160,18 @@ function ClinicalAdminPage() {
                                         }`}
                                     >
                                         <span className="mr-2">👤</span>
-                                        User Assignments
+                                        Trial Assignments
+                                    </button>
+                                    <button
+                                        onClick={() => setAdminTab('system-roles')}
+                                        className={`py-3 px-6 border-b-2 font-semibold text-sm transition-all duration-200 ${
+                                            adminTab === 'system-roles'
+                                    ? 'border-blue-600 text-blue-600 bg-white'
+                                    : 'border-transparent text-black hover:text-blue-600 hover:bg-white/50'
+                                        }`}
+                                    >
+                                        <span className="mr-2">🔐</span>
+                                        System Roles
                                     </button>
                                 </nav>
                             </div>
@@ -184,13 +195,18 @@ function ClinicalAdminPage() {
                                 />
                             )}
 
-                            {/* User Assignments Tab */}
+                            {/* Trial Assignments Tab */}
                             {adminTab === 'users' && (
                                 <UserAssignmentsTab
                                     trials={trials}
                                     loading={loading}
                                     onRefresh={loadTrials}
                                 />
+                            )}
+
+                            {/* Plugin System Roles Tab */}
+                            {adminTab === 'system-roles' && (
+                                <PluginSystemRolesTab />
                             )}
                             </div>
                         </div>
@@ -2281,6 +2297,675 @@ function UserAssignmentsTab({ trials, loading, onRefresh }) {
                                     </div>
                                 </div>
                             </form>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+// Plugin System Roles Management Component
+function PluginSystemRolesTab() {
+    const [users, setUsers] = useState([]);
+    const [clinicalRoles, setClinicalRoles] = useState([]);
+    const [allPermissions, setAllPermissions] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const [showModal, setShowModal] = useState(false);
+    const [selectedUser, setSelectedUser] = useState(null);
+    const [showRoleModal, setShowRoleModal] = useState(false);
+    const [editingRole, setEditingRole] = useState(null);
+    const [roleFormData, setRoleFormData] = useState({
+        name: '',
+        description: ''
+    });
+    const [loadingPermissions, setLoadingPermissions] = useState({});
+
+    useEffect(() => {
+        loadData();
+    }, []);
+
+    const loadData = async () => {
+        try {
+            setLoading(true);
+            setError(null);
+
+            // Fetch all users
+            const usersData = await apiService.getUsers();
+            setUsers(usersData || []);
+
+            // Fetch all roles and filter for clinical plugin system roles
+            // Only show clinical_admin and clinical_viewer as system roles - all other roles are trial-specific
+            const allRoles = await apiService.getRoles();
+            const clinicalPluginRoles = (allRoles || []).filter(role => 
+                role.plugin_name === 'clinical' && 
+                (role.name === 'clinical_admin' || role.name === 'clinical_viewer')
+            );
+            setClinicalRoles(clinicalPluginRoles);
+
+            // Fetch all permissions (filtered for clinical.* permissions)
+            const permissions = await apiService.getAllPermissions();
+            const clinicalPermissions = (permissions || []).filter(perm => 
+                perm.name && perm.name.startsWith('clinical.')
+            );
+            setAllPermissions(clinicalPermissions);
+
+        } catch (err) {
+            console.error('Failed to load data:', err);
+            setError(err.message || 'Failed to load data');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleAssignRole = async (userId, roleId) => {
+        try {
+            await apiService.assignRole(userId, roleId);
+            await loadData(); // Reload to refresh user roles
+        } catch (err) {
+            console.error('Failed to assign role:', err);
+            alert(`Failed to assign role: ${err.message || 'Unknown error'}`);
+        }
+    };
+
+    const handleRemoveRole = async (userId, roleId) => {
+        try {
+            await apiService.removeRole(userId, roleId);
+            await loadData(); // Reload to refresh user roles
+        } catch (err) {
+            console.error('Failed to remove role:', err);
+            alert(`Failed to remove role: ${err.message || 'Unknown error'}`);
+        }
+    };
+
+    const getUserClinicalRoles = (user) => {
+        // Only show valid system roles: clinical_admin and clinical_viewer
+        // Filter out old roles that were removed (principal_investigator, clinical_coordinator, data_analyst)
+        const validSystemRoles = ['clinical_admin', 'clinical_viewer'];
+        return (user.roles || []).filter(role => 
+            role.plugin_name === 'clinical' && 
+            validSystemRoles.includes(role.name)
+        );
+    };
+
+    const handleCreateOrUpdateRole = async (e) => {
+        e.preventDefault();
+        try {
+            if (editingRole) {
+                // Update existing role
+                await apiService.updateRole(editingRole.id, {
+                    name: roleFormData.name,
+                    description: roleFormData.description
+                });
+                await loadData();
+                setShowRoleModal(false);
+                setEditingRole(null);
+                setRoleFormData({ name: '', description: '' });
+            } else {
+                // Create new role
+                const newRole = await apiService.createRole({
+                    name: roleFormData.name,
+                    description: roleFormData.description,
+                    plugin_name: 'clinical',
+                    is_system_role: false
+                });
+                // Reload data to get the full role with permissions
+                await loadData();
+                // Find the newly created role in the updated list
+                const updatedRoles = await apiService.getRoles();
+                const clinicalPluginRoles = (updatedRoles || []).filter(role => 
+                    role.plugin_name === 'clinical'
+                );
+                const createdRole = clinicalPluginRoles.find(r => r.id === newRole.id);
+                if (createdRole) {
+                    setEditingRole(createdRole);
+                    setRoleFormData({
+                        name: createdRole.name,
+                        description: createdRole.description || ''
+                    });
+                    // Keep modal open for permission management
+                } else {
+                    setShowRoleModal(false);
+                    setRoleFormData({ name: '', description: '' });
+                }
+            }
+        } catch (err) {
+            console.error('Failed to save role:', err);
+            alert(`Failed to save role: ${err.message || 'Unknown error'}`);
+        }
+    };
+
+    const handleDeleteRole = async (role) => {
+        if (!confirm(`Delete role "${role.name}"? This cannot be undone.`)) return;
+        if (role.is_system_role) {
+            alert('System roles cannot be deleted');
+            return;
+        }
+        try {
+            await apiService.deleteRole(role.id);
+            await loadData();
+        } catch (err) {
+            console.error('Failed to delete role:', err);
+            alert(`Failed to delete role: ${err.message || 'Unknown error'}`);
+        }
+    };
+
+    const togglePermission = async (roleId, permissionId, isAssigned) => {
+        // Set loading state for this specific permission
+        setLoadingPermissions(prev => ({ ...prev, [permissionId]: true }));
+
+        try {
+            if (isAssigned) {
+                await apiService.removePermissionFromRole(roleId, permissionId);
+            } else {
+                await apiService.assignPermissionToRole(roleId, permissionId);
+            }
+            
+            // Reload data to refresh role permissions
+            await loadData();
+        } catch (error) {
+            console.error('Failed to toggle permission:', error);
+            alert(`Failed to update permission: ${error.message || 'Unknown error'}`);
+        } finally {
+            // Clear loading state
+            setTimeout(() => {
+                setLoadingPermissions(prev => ({ ...prev, [permissionId]: false }));
+            }, 300);
+        }
+    };
+
+    if (loading) {
+        return (
+            <div className="flex items-center justify-center py-12">
+                <div className="text-center">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+                    <p className="text-gray-600">Loading system roles...</p>
+                </div>
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+                <p>Error: {error}</p>
+                <button
+                    onClick={loadData}
+                    className="mt-2 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+                >
+                    Retry
+                </button>
+            </div>
+        );
+    }
+
+    return (
+        <div className="space-y-6">
+            {/* Available Roles Info */}
+            <div className="bg-white rounded-lg border border-gray-200 p-4">
+                <div className="flex justify-between items-center mb-3">
+                    <h3 className="text-md font-semibold text-gray-900">Available Clinical Plugin Roles</h3>
+                    <button
+                        onClick={() => {
+                            setEditingRole(null);
+                            setRoleFormData({ name: '', description: '' });
+                            setShowRoleModal(true);
+                        }}
+                        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+                    >
+                        + Add New Role
+                    </button>
+                </div>
+                {clinicalRoles.length > 0 ? (
+                    <div className="space-y-4">
+                        {clinicalRoles.map(role => (
+                            <div key={role.id} className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors">
+                                <div className="flex items-start justify-between mb-2">
+                                    <div className="flex-1">
+                                        <h4 className="text-sm font-semibold text-gray-900">
+                                            {role.name.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                                        </h4>
+                                        {role.description && (
+                                            <p className="text-xs text-gray-600 mt-1">{role.description}</p>
+                                        )}
+                                    </div>
+                                    <div className="flex space-x-2 ml-4">
+                                        <button
+                                            onClick={() => {
+                                                setEditingRole(role);
+                                                setRoleFormData({
+                                                    name: role.name,
+                                                    description: role.description || ''
+                                                });
+                                                setShowRoleModal(true);
+                                            }}
+                                            className="px-3 py-1 text-xs bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition-colors"
+                                        >
+                                            Edit
+                                        </button>
+                                        <button
+                                            onClick={() => handleDeleteRole(role)}
+                                            disabled={role.is_system_role}
+                                            className={`px-3 py-1 text-xs rounded transition-colors ${
+                                                role.is_system_role
+                                                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                                                    : 'bg-red-100 text-red-700 hover:bg-red-200'
+                                            }`}
+                                        >
+                                            Delete
+                                        </button>
+                                    </div>
+                                </div>
+                                {role.permissions && role.permissions.length > 0 && (
+                                    <div className="mt-3">
+                                        <p className="text-xs font-medium text-gray-700 mb-2">Permissions:</p>
+                                        <div className="flex flex-wrap gap-1.5">
+                                            {role.permissions.map((permission, idx) => {
+                                                // Extract action from permission name (e.g., "clinical.trials.create" -> "create")
+                                                const parts = permission.name.split('.');
+                                                const action = parts[parts.length - 1];
+                                                const resource = parts.slice(0, -1).join('.');
+                                                
+                                                // Map actions to icons/badges
+                                                const actionColors = {
+                                                    'create': 'bg-green-100 text-green-800',
+                                                    'read': 'bg-blue-100 text-blue-800',
+                                                    'update': 'bg-yellow-100 text-yellow-800',
+                                                    'delete': 'bg-red-100 text-red-800',
+                                                    'manage': 'bg-purple-100 text-purple-800',
+                                                    'admin': 'bg-indigo-100 text-indigo-800',
+                                                    'access': 'bg-gray-100 text-gray-800'
+                                                };
+                                                
+                                                const colorClass = actionColors[action] || 'bg-gray-100 text-gray-800';
+                                                
+                                                return (
+                                                    <span
+                                                        key={idx}
+                                                        className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${colorClass}`}
+                                                        title={permission.description || permission.name}
+                                                    >
+                                                        <span className="mr-1">
+                                                            {action === 'create' && '➕'}
+                                                            {action === 'read' && '👁️'}
+                                                            {action === 'update' && '✏️'}
+                                                            {action === 'delete' && '🗑️'}
+                                                            {action === 'manage' && '⚙️'}
+                                                            {action === 'admin' && '🔐'}
+                                                            {!['create', 'read', 'update', 'delete', 'manage', 'admin'].includes(action) && '✓'}
+                                                        </span>
+                                                        {action}
+                                                        {resource && (
+                                                            <span className="ml-1 text-gray-500">({resource})</span>
+                                                        )}
+                                                    </span>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                    <div className="text-sm text-gray-500 space-y-2">
+                        <p>No clinical system roles found. The clinical plugin should automatically create the <strong>clinical_admin</strong> and <strong>clinical_viewer</strong> roles on initialization.</p>
+                        <p className="text-xs text-gray-400">
+                            <strong>Note:</strong> Trial-specific roles (Principal Investigator, Clinical Coordinator, Data Analyst, etc.) are assigned per-trial through the "Trial Assignments" tab, not here.
+                        </p>
+                    </div>
+                )}
+            </div>
+
+            {/* Users Table */}
+            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
+                    <h3 className="text-lg font-semibold text-gray-900">Users</h3>
+                </div>
+                <div className="overflow-x-auto">
+                    <table className="min-w-full divide-y divide-gray-200">
+                        <thead className="bg-gray-50">
+                            <tr>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    User
+                                </th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Current Clinical Roles
+                                </th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Actions
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody className="bg-white divide-y divide-gray-200">
+                            {users.length === 0 ? (
+                                <tr>
+                                    <td colSpan="3" className="px-6 py-4 text-center text-sm text-gray-500">
+                                        No users found
+                                    </td>
+                                </tr>
+                            ) : (
+                                users.map(user => {
+                                    const userClinicalRoles = getUserClinicalRoles(user);
+                                    return (
+                                        <tr key={user.id} className="hover:bg-gray-50">
+                                            <td className="px-6 py-4 whitespace-nowrap">
+                                                <div>
+                                                    <div className="text-sm font-medium text-gray-900">{user.username}</div>
+                                                    <div className="text-sm text-gray-500">{user.email}</div>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <div className="flex flex-wrap gap-2">
+                                                    {userClinicalRoles.length > 0 ? (
+                                                        userClinicalRoles.map(role => (
+                                                            <span
+                                                                key={role.id}
+                                                                className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800"
+                                                            >
+                                                                {role.name.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                                                                <button
+                                                                    onClick={() => handleRemoveRole(user.id, role.id)}
+                                                                    className="ml-2 text-purple-600 hover:text-purple-900"
+                                                                    title="Remove role"
+                                                                >
+                                                                    ×
+                                                                </button>
+                                                            </span>
+                                                        ))
+                                                    ) : (
+                                                        <span className="text-xs text-gray-400">No clinical roles</span>
+                                                    )}
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm">
+                                                <button
+                                                    onClick={() => {
+                                                        setSelectedUser(user);
+                                                        setShowModal(true);
+                                                    }}
+                                                    className="text-blue-600 hover:text-blue-900 font-medium"
+                                                >
+                                                    Manage Roles
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    );
+                                })
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {/* Role Create/Edit Modal */}
+            {showRoleModal && (
+                <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+                    <div className="relative top-10 mx-auto p-5 border w-[600px] shadow-lg rounded-md bg-white">
+                        <div className="flex justify-between items-center mb-4">
+                            <h3 className="text-lg font-medium text-gray-900">
+                                {editingRole ? `Edit Role: ${editingRole.name}` : 'Create New Clinical Role'}
+                            </h3>
+                            <button
+                                onClick={() => {
+                                    setShowRoleModal(false);
+                                    setEditingRole(null);
+                                    setRoleFormData({ name: '', description: '' });
+                                }}
+                                className="text-gray-400 hover:text-gray-600"
+                            >
+                                ×
+                            </button>
+                        </div>
+
+                        <form onSubmit={handleCreateOrUpdateRole}>
+                            <div className="space-y-4 max-h-[600px] overflow-y-auto">
+                                {!editingRole && (
+                                    <>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Role Name</label>
+                                            <input
+                                                type="text"
+                                                required
+                                                className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                                                value={roleFormData.name}
+                                                onChange={(e) => setRoleFormData({ ...roleFormData, name: e.target.value })}
+                                                placeholder="e.g., clinical_coordinator"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                                            <textarea
+                                                className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                                                rows="3"
+                                                value={roleFormData.description}
+                                                onChange={(e) => setRoleFormData({ ...roleFormData, description: e.target.value })}
+                                                placeholder="Describe the role's purpose"
+                                            />
+                                        </div>
+                                    </>
+                                )}
+
+                                {/* Permission Management - Only show when editing existing role */}
+                                {editingRole && (
+                                    <div>
+                                        <h4 className="text-sm font-medium text-gray-900 mb-3">Permissions</h4>
+                                        <div className="space-y-2">
+                                            {allPermissions.length > 0 ? (
+                                                allPermissions.map((permission) => {
+                                                    const isAssigned = editingRole.permissions?.some(p => p.id === permission.id);
+                                                    return (
+                                                        <div
+                                                            key={permission.id}
+                                                            className="flex items-center justify-between p-3 border border-gray-200 rounded-md hover:bg-gray-50"
+                                                        >
+                                                            <div>
+                                                                <div className="font-medium text-sm text-gray-900">
+                                                                    {permission.name}
+                                                                </div>
+                                                                {permission.description && (
+                                                                    <div className="text-xs text-gray-500">
+                                                                        {permission.description}
+                                                                    </div>
+                                                                )}
+                                                            </div>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => togglePermission(editingRole.id, permission.id, isAssigned)}
+                                                                disabled={loadingPermissions[permission.id]}
+                                                                className={`px-4 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
+                                                                    isAssigned
+                                                                        ? 'bg-green-100 text-green-800 hover:bg-green-200'
+                                                                        : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
+                                                                } ${loadingPermissions[permission.id]
+                                                                    ? 'opacity-50 cursor-not-allowed'
+                                                                    : 'hover:scale-105'
+                                                                }`}
+                                                            >
+                                                                {loadingPermissions[permission.id] ? (
+                                                                    <span className="flex items-center">
+                                                                        <svg className="animate-spin h-4 w-4 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                                                        </svg>
+                                                                        Updating...
+                                                                    </span>
+                                                                ) : (
+                                                                    <span>{isAssigned ? '✓ Remove' : '+ Add'}</span>
+                                                                )}
+                                                            </button>
+                                                        </div>
+                                                    );
+                                                })
+                                            ) : (
+                                                <p className="text-sm text-gray-500">No clinical permissions available</p>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="flex justify-end space-x-3 mt-6">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setShowRoleModal(false);
+                                        setEditingRole(null);
+                                        setRoleFormData({ name: '', description: '' });
+                                    }}
+                                    className="btn-secondary"
+                                >
+                                    {editingRole ? 'Close' : 'Cancel'}
+                                </button>
+                                {!editingRole && (
+                                    <button
+                                        type="submit"
+                                        className="btn-primary"
+                                    >
+                                        Create Role
+                                    </button>
+                                )}
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Role Assignment Modal */}
+            {showModal && selectedUser && (
+                <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50 flex items-center justify-center p-4">
+                    <div className="relative bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+                        <div className="flex justify-between items-center mb-4">
+                            <h3 className="text-lg font-medium text-gray-900">
+                                Manage Roles for {selectedUser.username}
+                            </h3>
+                            <button
+                                onClick={() => {
+                                    setShowModal(false);
+                                    setSelectedUser(null);
+                                }}
+                                className="text-gray-400 hover:text-gray-600"
+                            >
+                                ×
+                            </button>
+                        </div>
+
+                        <div className="space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    Current Clinical Roles
+                                </label>
+                                <div className="flex flex-wrap gap-2">
+                                    {getUserClinicalRoles(selectedUser).length > 0 ? (
+                                        getUserClinicalRoles(selectedUser).map(role => (
+                                            <span
+                                                key={role.id}
+                                                className="inline-flex items-center px-3 py-1 rounded text-sm bg-red-100 text-red-800"
+                                            >
+                                                × {role.name.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                                                <button
+                                                    onClick={() => {
+                                                        handleRemoveRole(selectedUser.id, role.id);
+                                                        setShowModal(false);
+                                                        setSelectedUser(null);
+                                                    }}
+                                                    className="ml-2 text-red-600 hover:text-red-900"
+                                                >
+                                                    Remove
+                                                </button>
+                                            </span>
+                                        ))
+                                    ) : (
+                                        <p className="text-sm text-gray-500">No clinical roles assigned</p>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    Add Role
+                                </label>
+                                <div className="space-y-2">
+                                    {clinicalRoles
+                                        .filter(role => {
+                                            const userRoles = getUserClinicalRoles(selectedUser);
+                                            return !userRoles.some(ur => ur.id === role.id);
+                                        })
+                                        .map(role => (
+                                            <div key={role.id} className="border border-gray-200 rounded-lg p-3 hover:bg-gray-50">
+                                                <div className="flex items-start justify-between">
+                                                    <div className="flex-1">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                handleAssignRole(selectedUser.id, role.id);
+                                                                setShowModal(false);
+                                                                setSelectedUser(null);
+                                                            }}
+                                                            className="text-sm font-semibold text-blue-600 hover:text-blue-800 mb-1"
+                                                        >
+                                                            + {role.name.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                                                        </button>
+                                                        {role.description && (
+                                                            <p className="text-xs text-gray-600 mb-2">{role.description}</p>
+                                                        )}
+                                                        {role.permissions && role.permissions.length > 0 && (
+                                                            <div className="flex flex-wrap gap-1 mt-2">
+                                                                {role.permissions.slice(0, 5).map((permission, idx) => {
+                                                                    const parts = permission.name.split('.');
+                                                                    const action = parts[parts.length - 1];
+                                                                    const actionColors = {
+                                                                        'create': 'bg-green-100 text-green-700',
+                                                                        'read': 'bg-blue-100 text-blue-700',
+                                                                        'update': 'bg-yellow-100 text-yellow-700',
+                                                                        'delete': 'bg-red-100 text-red-700',
+                                                                        'manage': 'bg-purple-100 text-purple-700',
+                                                                        'admin': 'bg-indigo-100 text-indigo-700',
+                                                                        'access': 'bg-gray-100 text-gray-700'
+                                                                    };
+                                                                    const colorClass = actionColors[action] || 'bg-gray-100 text-gray-700';
+                                                                    return (
+                                                                        <span
+                                                                            key={idx}
+                                                                            className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs ${colorClass}`}
+                                                                        >
+                                                                            {action}
+                                                                        </span>
+                                                                    );
+                                                                })}
+                                                                {role.permissions.length > 5 && (
+                                                                    <span className="text-xs text-gray-500">
+                                                                        +{role.permissions.length - 5} more
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    {clinicalRoles
+                                        .filter(role => {
+                                            const userRoles = getUserClinicalRoles(selectedUser);
+                                            return !userRoles.some(ur => ur.id === role.id);
+                                        }).length === 0 && (
+                                        <p className="text-sm text-gray-500">All roles already assigned</p>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="flex justify-end mt-6">
+                            <button
+                                onClick={() => {
+                                    setShowModal(false);
+                                    setSelectedUser(null);
+                                }}
+                                className="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300"
+                            >
+                                Close
+                            </button>
                         </div>
                     </div>
                 </div>

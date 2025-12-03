@@ -26,20 +26,48 @@ export const AuthProvider = ({ children }) => {
     }, []);
 
     const initializeAuth = async () => {
+        // Add timeout to ensure we always finish initialization
+        const timeoutId = setTimeout(() => {
+            console.warn('⚠️ Auth initialization timeout - continuing without user')
+            setLoading(false)
+        }, 7000) // 7 second timeout
+        
         try {
             const token = localStorage.getItem('access_token');
             if (token) {
                 apiService.setToken(token);
-                const userData = await apiService.getCurrentUser();
+                try {
+                    // Add timeout to getCurrentUser call
+                    const userData = await Promise.race([
+                        apiService.getCurrentUser(),
+                        new Promise((_, reject) => 
+                            setTimeout(() => reject(new Error('Auth timeout')), 6000)
+                        )
+                    ])
+                    
+                    clearTimeout(timeoutId)
                 setUser(userData);
+                } catch (error) {
+                    clearTimeout(timeoutId)
+                    // If getCurrentUser fails, token is likely invalid/expired
+                    console.warn('Failed to get current user, clearing tokens:', error.message || error);
+                    localStorage.removeItem('access_token');
+                    localStorage.removeItem('refresh_token');
+                    apiService.setToken(null);
+                }
+            } else {
+                clearTimeout(timeoutId)
             }
         } catch (error) {
+            clearTimeout(timeoutId)
             console.error('Failed to initialize auth:', error);
             // Token might be expired, clear it
             localStorage.removeItem('access_token');
             localStorage.removeItem('refresh_token');
             apiService.setToken(null);
         } finally {
+            // Always set loading to false, even if there's an error
+            clearTimeout(timeoutId) // Extra safety
             setLoading(false);
         }
     };

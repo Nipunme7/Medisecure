@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { useClinicalTrial } from '../../../../frontend/src/contexts/ClinicalTrialContext';
+import { useClinicalTrial } from '../contexts/ClinicalTrialContext';
 
 function TrialRoleSelector({ collapsed = false }) {
     const { userTrials, selectedTrial, selectTrial, loading } = useClinicalTrial();

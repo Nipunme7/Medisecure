@@ -74,16 +74,19 @@ async def get_current_user(
     auth_service = AuthService(db)
     user = auth_service.get_current_user(credentials.credentials)
     
-    # Convert roles to RoleResponse objects
+    # Convert roles to RoleResponse objects (filtered to only show core roles and roles from loaded plugins)
+    from services.role_filter import filter_user_roles
+    filtered_roles = filter_user_roles(user.roles)
     roles = [RoleResponse(**{
         "id": role.id,
         "name": role.name,
         "description": role.description,
         "is_active": role.is_active,
         "is_system_role": role.is_system_role,
+        "plugin_name": role.plugin_name,  # Plugin that created this role
         "created_at": role.created_at,
         "updated_at": role.updated_at
-    }) for role in user.roles]
+    }) for role in filtered_roles]
     
     return UserWithRoles(
         id=user.id,

@@ -17,9 +17,12 @@ security = HTTPBearer(auto_error=False)
 
 @router.get("/", response_model=List[RoleWithPermissions])
 async def get_roles(db: Session = Depends(get_db)):
-    """Get all roles"""
+    """Get all roles (filtered to only show core roles and roles from loaded plugins)"""
     from models.role import Role
-    roles = db.query(Role).all()
+    from services.role_filter import get_filtered_roles_query
+    
+    # Filter roles to only include core roles and roles from loaded plugins
+    roles = get_filtered_roles_query(db).all()
     
     # Convert to RoleWithPermissions format with permissions
     result = []
@@ -43,6 +46,7 @@ async def get_roles(db: Session = Depends(get_db)):
             description=role.description,
             is_active=role.is_active,
             is_system_role=role.is_system_role,
+            plugin_name=role.plugin_name,  # Plugin that created this role
             created_at=role.created_at,
             updated_at=role.updated_at,
             permissions=permissions

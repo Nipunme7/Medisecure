@@ -1,10 +1,14 @@
 /**
  * Clinical Trial Context for managing selected trial/role state
  * Plugin-aware context that works independently of main app
+ * 
+ * This context is part of the clinical plugin and should be removed
+ * if the plugin is removed.
  */
 
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
-import apiService from '../services/api';
+// Import from main app using relative path
+import apiService from '../../../../frontend/src/services/api';
 
 const ClinicalTrialContext = createContext();
 

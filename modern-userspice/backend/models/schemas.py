@@ -2,7 +2,7 @@
 Pydantic schemas for API requests and responses
 """
 
-from typing import Optional, List
+from typing import Optional, List, Dict
 from datetime import datetime
 from pydantic import BaseModel, EmailStr, validator
 
@@ -64,7 +64,10 @@ class UserResponse(UserBase):
 class UserWithRoles(UserResponse):
     """User response with roles"""
     roles: List['RoleResponse'] = []
-    clinical_trial_roles: Optional[List[str]] = []  # Clinical trial roles (e.g., ["principal_investigator", "clinical_coordinator"])
+    # Backward compatibility: clinical_trial_roles (deprecated, use plugin_roles instead)
+    clinical_trial_roles: Optional[List[str]] = []
+    # Dynamic plugin roles: maps plugin_name to list of role strings
+    plugin_roles: Optional[Dict[str, List[str]]] = {}
 
 
 # Role schemas
@@ -77,7 +80,8 @@ class RoleBase(BaseSchema):
 
 class RoleCreate(RoleBase):
     """Schema for creating a role"""
-    pass
+    plugin_name: Optional[str] = None  # Plugin that owns this role (None = core app)
+    is_system_role: bool = False
 
 
 class RoleUpdate(BaseSchema):
@@ -91,6 +95,7 @@ class RoleResponse(RoleBase):
     """Schema for role response"""
     id: int
     is_system_role: bool
+    plugin_name: Optional[str] = None  # Plugin that created this role (None = core app)
     created_at: datetime
     updated_at: Optional[datetime] = None
 

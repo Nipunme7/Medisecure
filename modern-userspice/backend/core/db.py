@@ -44,25 +44,22 @@ async def init_db():
         # Import all core models here to ensure they are registered
         from models import user, role, tenant
         
-        # Import plugin models (plugins should be loaded before init_db)
-        # This ensures plugin tables are registered with Base.metadata
-        try:
-            # Try to import clinical plugin models if plugin is installed
-            from plugins.clinical.backend import models as clinical_models
-            print("✅ Clinical plugin models imported")
-        except ImportError:
-            print("⚠️  Clinical plugin models not found (plugin may not be installed)")
+        # Plugin models are automatically registered when plugins are loaded (in main.py)
+        # No need to import them here - Base.metadata already includes them
         
         # Create all tables (core + plugins)
         Base.metadata.create_all(bind=engine)
         print("✅ Database initialized successfully")
         
         # List all tables for debugging
+        # Core tables are typically: users, roles, tenants, etc.
+        # Plugin tables typically have plugin-specific prefixes or patterns
+        core_table_names = {'users', 'roles', 'tenants', 'user_roles', 'permissions', 'role_permissions'}
         print(f"📋 Created {len(Base.metadata.tables)} tables:")
         for table_name in Base.metadata.tables.keys():
-            if table_name.startswith('clinical_') or table_name == 'user_trial_roles':
+            if table_name not in ['sqlite_sequence'] and table_name not in core_table_names:
                 print(f"  📋 Plugin table: {table_name}")
-            elif table_name not in ['sqlite_sequence']:
+            elif table_name in core_table_names:
                 print(f"  📋 Core table: {table_name}")
         
         # Initialize default data

@@ -17,8 +17,9 @@ export default defineConfig({
         },
     },
     server: {
-        host: '0.0.0.0',
+        host: 'localhost',  // Use localhost instead of 127.0.0.1
         port: 5173,
+        strictPort: true,  // Exit if port is already in use
         watch: {
             usePolling: true,
         },

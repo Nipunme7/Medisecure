@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Protected Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .user-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .user-info strong {
+            color: #667eea;
+        }
+
+        .logout-btn {
+            padding: 12px 24px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .logout-btn:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        .loading {
+            text-align: center;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div id="content" class="loading">
+            <p>Checking authentication...</p>
+        </div>
+    </div>
+
+    <script>
+        const BASE_URL = 'http://localhost:8000';
+        const LOGIN_PAGE = 'test-auth.html';
+
+        // Check authentication on page load
+        async function checkAuth() {
+            const accessToken = localStorage.getItem('access_token');
+            const userEmail = localStorage.getItem('userEmail');
+
+            if (!accessToken) {
+                // No token found, redirect to login with return URL
+                console.log('No access token found, redirecting to login...');
+                const returnUrl = encodeURIComponent(window.location.pathname.split('/').pop() || 'test.html');
+                window.location.href = `${LOGIN_PAGE}?returnUrl=${returnUrl}`;
+                return;
+            }
+
+            // Verify token is valid by calling the /me endpoint
+            try {
+                const response = await fetch(`${BASE_URL}/api/v1/auth/me`, {
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`
+                    }
+                });
+
+                if (response.ok) {
+                    const userData = await response.json();
+                    // User is authenticated, show the content
+                    displayAuthenticatedContent(userData);
+                } else {
+                    // Token is invalid or expired
+                    console.log('Token is invalid or expired, redirecting to login...');
+                    localStorage.removeItem('access_token');
+                    localStorage.removeItem('refresh_token');
+                    localStorage.removeItem('userEmail');
+                    const returnUrl = encodeURIComponent(window.location.pathname.split('/').pop() || 'test.html');
+                    window.location.href = `${LOGIN_PAGE}?returnUrl=${returnUrl}`;
+                }
+            } catch (error) {
+                console.error('Error verifying token:', error);
+                // On error, redirect to login
+                const returnUrl = encodeURIComponent(window.location.pathname.split('/').pop() || 'test.html');
+                window.location.href = `${LOGIN_PAGE}?returnUrl=${returnUrl}`;
+            }
+        }
+
+        function displayAuthenticatedContent(userData) {
+            const contentDiv = document.getElementById('content');
+            contentDiv.className = '';
+
+            const roles = userData.roles ? userData.roles.map(r => r.name).join(', ') : 'None';
+
+            contentDiv.innerHTML = `
+                <h1>Hello, ${userData.username || 'User'}! 👋</h1>
+                <p>This is a protected page. You are successfully authenticated!</p>
+                
+                <div class="user-info">
+                    <p><strong>Email:</strong> ${userData.email}</p>
+                    <p><strong>Username:</strong> ${userData.username}</p>
+                    <p><strong>Roles:</strong> ${roles}</p>
+                    <p><strong>User ID:</strong> ${userData.id}</p>
+                </div>
+                
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            `;
+        }
+
+        function logout() {
+            // Clear all stored authentication data
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('refresh_token');
+            localStorage.removeItem('userEmail');
+
+            // Redirect to login page
+            window.location.href = LOGIN_PAGE;
+        }
+
+        // Run authentication check when page loads
+        checkAuth();
+    </script>
+</body>
+
+</html>

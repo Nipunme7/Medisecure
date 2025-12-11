@@ -173,7 +173,7 @@ function UsersPage() {
     if (loading) {
         return (
             <div className="flex items-center justify-center h-64">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-600"></div>
             </div>
         )
     }
@@ -198,43 +198,50 @@ function UsersPage() {
     return (
         <div className="max-w-7xl mx-auto space-y-6">
             <div className="flex justify-between items-center">
-                <div>
-                    <h1 className="text-3xl font-bold text-gray-900">Users</h1>
-                    <p className="text-gray-600 mt-2">Manage user accounts and permissions</p>
+                <div className="flex items-center space-x-4">
+                    <div className="w-12 h-12 bg-gradient-to-br from-teal-600 to-emerald-600 rounded-xl flex items-center justify-center shadow-md">
+                        <svg className="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 className="text-3xl font-bold bg-gradient-to-r from-teal-600 to-emerald-600 bg-clip-text text-transparent">Healthcare Staff</h1>
+                        <p className="text-gray-600 mt-1">Manage healthcare staff accounts and access permissions</p>
+                    </div>
                 </div>
                 <button
-                    className="btn-primary"
+                    className="px-4 py-2 bg-gradient-to-r from-teal-600 to-emerald-600 text-white rounded-lg font-medium hover:from-teal-700 hover:to-emerald-700 shadow-md hover:shadow-lg transition-all duration-200"
                     onClick={() => setShowAddModal(true)}
                 >
-                    Add New User
+                    + Add Staff Member
                 </button>
             </div>
 
-            <div className="card">
+            <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="min-w-full divide-y divide-gray-200">
-                        <thead className="bg-gray-50">
+                        <thead className="bg-gradient-to-r from-teal-50 to-emerald-50">
                             <tr>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th className="px-6 py-3 text-left text-xs font-semibold text-teal-700 uppercase tracking-wider">
                                     User
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th className="px-6 py-3 text-left text-xs font-semibold text-teal-700 uppercase tracking-wider">
                                     Roles
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th className="px-6 py-3 text-left text-xs font-semibold text-teal-700 uppercase tracking-wider">
                                     Status
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th className="px-6 py-3 text-left text-xs font-semibold text-teal-700 uppercase tracking-wider">
                                     Created
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th className="px-6 py-3 text-left text-xs font-semibold text-teal-700 uppercase tracking-wider">
                                     Actions
                                 </th>
                             </tr>
                         </thead>
-                        <tbody className="bg-white divide-y divide-gray-200">
+                        <tbody className="bg-white divide-y divide-gray-100">
                             {users.map((user) => (
-                                <tr key={user.id}>
+                                <tr key={user.id} className="hover:bg-gray-50 transition-colors">
                                     <td className="px-6 py-4 whitespace-nowrap">
                                         <div>
                                             <div className="text-sm font-medium text-gray-900">{user.username}</div>
@@ -248,7 +255,7 @@ function UsersPage() {
                                                 user.roles.filter(role => !role.plugin_name).map((role, index) => (
                                                     <span
                                                         key={`system-${index}`}
-                                                        className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
+                                                        className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-100 text-teal-800 border border-teal-200"
                                                         title={role.description || 'System role'}
                                                     >
                                                         {role.name || 'No Role'}
@@ -263,7 +270,7 @@ function UsersPage() {
                                             )}
                                             <button
                                                 onClick={() => openRoleModal(user)}
-                                                className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-green-100 text-green-800 hover:bg-green-200"
+                                                className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border border-emerald-200 transition-colors"
                                             >
                                                 + Role
                                             </button>
@@ -283,11 +290,11 @@ function UsersPage() {
                                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                         <button
                                             onClick={() => openEditModal(user)}
-                                            className="text-blue-600 hover:text-blue-900 mr-3"
+                                            className="text-teal-600 hover:text-teal-800 font-medium mr-3 transition-colors"
                                         >
                                             Edit
                                         </button>
-                                        <button className="text-red-600 hover:text-red-900">
+                                        <button className="text-red-600 hover:text-red-800 font-medium transition-colors">
                                             Delete
                                         </button>
                                     </td>
@@ -358,8 +365,8 @@ function UsersPage() {
                                                 key={role.id}
                                                 type="button"
                                                 onClick={() => handleToggleRoleSelection(role.id)}
-                                                className={`px-3 py-1 rounded text-sm ${newUser.selectedRoleIds.includes(role.id)
-                                                        ? 'bg-blue-600 text-white'
+                                                className={`px-3 py-1 rounded text-sm transition-colors ${newUser.selectedRoleIds.includes(role.id)
+                                                        ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-md'
                                                         : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
                                                     }`}
                                             >
@@ -374,7 +381,7 @@ function UsersPage() {
                                 <button type="button" onClick={() => setShowAddModal(false)} className="btn-secondary">
                                     Cancel
                                 </button>
-                                <button type="submit" className="btn-primary">
+                                <button type="submit" className="px-4 py-2 bg-gradient-to-r from-teal-600 to-emerald-600 text-white rounded-lg font-medium hover:from-teal-700 hover:to-emerald-700 shadow-md hover:shadow-lg transition-all duration-200">
                                     Create User
                                 </button>
                             </div>
@@ -408,9 +415,9 @@ function UsersPage() {
                                                 type="button"
                                                 onClick={() => handleAssignRole(role.id)}
                                                 disabled={hasRole}
-                                                className={`px-3 py-1 rounded text-sm ${hasRole
+                                                className={`px-3 py-1 rounded text-sm transition-colors ${hasRole
                                                     ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
-                                                    : 'bg-blue-100 text-blue-800 hover:bg-blue-200'
+                                                    : 'bg-teal-100 text-teal-800 hover:bg-teal-200 border border-teal-200'
                                                     }`}
                                             >
                                                 {hasRole ? '✓ ' : '+ '}
@@ -520,7 +527,7 @@ function UsersPage() {
                                 <button type="button" onClick={() => setShowEditModal(false)} className="btn-secondary">
                                     Cancel
                                 </button>
-                                <button type="submit" className="btn-primary">
+                                <button type="submit" className="px-4 py-2 bg-gradient-to-r from-teal-600 to-emerald-600 text-white rounded-lg font-medium hover:from-teal-700 hover:to-emerald-700 shadow-md hover:shadow-lg transition-all duration-200">
                                     Save Changes
                                 </button>
                             </div>

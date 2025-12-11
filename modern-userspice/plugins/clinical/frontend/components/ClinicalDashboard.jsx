@@ -309,11 +309,21 @@ function ClinicalDashboard() {
     if (!selectedTrial) {
     return (
         <div className="space-y-6">
-            <div>
-                <h1 className="text-2xl font-bold text-gray-900">Clinical Dashboard</h1>
-                    <p className="text-gray-600">Please select a trial from the sidebar to view your dashboard</p>
+            <div className="flex items-center space-x-3 mb-4">
+                <div className="w-10 h-10 bg-gradient-to-br from-teal-600 to-emerald-600 rounded-xl flex items-center justify-center shadow-md">
+                    <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-emerald-600 bg-clip-text text-transparent">Clinical Dashboard</h1>
+                    <p className="text-xs text-gray-500">MediSecure Clinical Trials</p>
                 </div>
             </div>
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
+                <p className="text-gray-600 text-center">Please select a trial from the sidebar to view your dashboard</p>
+            </div>
+        </div>
         );
     }
 
@@ -337,11 +347,21 @@ function ClinicalDashboard() {
                     </div>
                 )}
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900 mb-1">Clinical Dashboard</h1>
+                    <div className="flex items-center space-x-3 mb-2">
+                        <div className="w-10 h-10 bg-gradient-to-br from-teal-600 to-emerald-600 rounded-xl flex items-center justify-center shadow-md">
+                            <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-emerald-600 bg-clip-text text-transparent">Clinical Dashboard</h1>
+                            <p className="text-xs text-gray-500">MediSecure Clinical Trials</p>
+                        </div>
+                    </div>
                     <p className="text-gray-600 text-base">
                         {selectedTrial && currentTrial ? (
                             <>
-                                Viewing as <span className="font-semibold text-blue-600">{normalizedRole.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase())}</span>
+                                Viewing as <span className="font-semibold text-teal-600">{normalizedRole.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase())}</span>
                                 {' • '}
                                 <span className="font-semibold text-gray-900">{currentTrial.trial_id}</span>
                                 {currentTrial.location && (
@@ -352,7 +372,7 @@ function ClinicalDashboard() {
                                 )}
                             </>
                         ) : (
-                            'Manage clinical trials and patient data'
+                            'Manage clinical trials and patient data securely'
                         )}
                     </p>
                 </div>

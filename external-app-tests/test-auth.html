@@ -154,6 +154,12 @@
 
         <div class="test-section">
             <h2>1. Login</h2>
+            <div id="return-url-info"
+                style="background: #e3f2fd; padding: 10px; border-radius: 5px; margin-bottom: 15px; display: none;">
+                <p style="margin: 0; font-size: 12px; color: #1976d2;">
+                    🔄 <strong>Return URL:</strong> <span id="return-url-display"></span>
+                </p>
+            </div>
             <div style="margin-bottom: 15px;">
                 <input type="email" id="login-email" placeholder="Email" value="admin@modernuserspice.com"
                     style="width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 5px;">
@@ -201,6 +207,14 @@
         // Get return URL from query parameter
         const urlParams = new URLSearchParams(window.location.search);
         const returnUrl = urlParams.get('returnUrl');
+
+        // Debug logs
+        console.log('🌐 Full URL:', window.location.href);
+        console.log('🔍 Query string:', window.location.search);
+        console.log('📋 All URL params:', Object.fromEntries(urlParams.entries()));
+        console.log('🎯 Return URL detected:', returnUrl);
+        console.log('✅ Return URL exists?', !!returnUrl);
+        console.log('📏 Return URL length:', returnUrl ? returnUrl.length : 0);
 
         function log(message, isError = false) {
             const result = document.getElementById('result');
@@ -260,12 +274,25 @@
                     localStorage.setItem('userEmail', user.email);
 
                     // Check if there's a return URL to redirect back to (PRIORITY)
+                    console.log('🔎 Checking returnUrl condition...');
+                    console.log('   returnUrl value:', returnUrl);
+                    console.log('   returnUrl type:', typeof returnUrl);
+                    console.log('   returnUrl truthy?', !!returnUrl);
+
                     if (returnUrl) {
-                        log(`Redirecting back to ${returnUrl}...`);
+                        console.log('✅ RETURN URL CONDITION IS TRUE!');
+                        log(`✅ Return URL found: ${returnUrl}`);
+                        log(`🔄 Redirecting you back to ${returnUrl} in 1 second...`);
+                        console.log('🚀 Redirecting to:', returnUrl);
+
+                        // Redirect immediately to the return URL
                         setTimeout(() => {
+                            console.log('🔄 Executing redirect now to:', returnUrl);
                             window.location.href = returnUrl;
-                        }, 800);
+                        }, 1000);
                         return; // Exit early, skip all other checks
+                    } else {
+                        console.log('❌ RETURN URL CONDITION IS FALSE - proceeding with normal flow');
                     }
 
                     // Only check roles if there's no return URL
@@ -485,6 +512,12 @@
 
         // Initialize
         updateLoginStatus();
+
+        // Show return URL if present
+        if (returnUrl) {
+            document.getElementById('return-url-info').style.display = 'block';
+            document.getElementById('return-url-display').textContent = returnUrl;
+        }
     </script>
 </body>
 

@@ -102,7 +102,7 @@ def create_default_roles(db: Session):
             # Update existing role to ensure plugin_name is None for core roles
             if existing_role.plugin_name is not None:
                 existing_role.plugin_name = None
-                db.commit()
+            db.commit()
     
     print("✅ Default roles created")
 

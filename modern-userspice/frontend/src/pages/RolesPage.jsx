@@ -133,7 +133,7 @@ function RolesPage() {
     if (loading) {
         return (
             <div className="flex items-center justify-center h-64">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-600"></div>
             </div>
         )
     }
@@ -158,16 +158,23 @@ function RolesPage() {
     return (
         <div className="max-w-7xl mx-auto space-y-6">
             <div className="flex justify-between items-center">
-                <div>
-                    <h1 className="text-3xl font-bold text-gray-900">Roles</h1>
-                    <p className="text-gray-600 mt-2">Manage user roles and permissions</p>
+                <div className="flex items-center space-x-4">
+                    <div className="w-12 h-12 bg-gradient-to-br from-emerald-600 to-teal-600 rounded-xl flex items-center justify-center shadow-md">
+                        <svg className="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 className="text-3xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">Access Roles</h1>
+                        <p className="text-gray-600 mt-1">Manage security roles and access permissions</p>
+                    </div>
                 </div>
                 {isAdmin && (
                     <button
-                        className="btn-primary"
+                        className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-lg font-medium hover:from-emerald-700 hover:to-teal-700 shadow-md hover:shadow-lg transition-all duration-200"
                         onClick={() => setShowAddModal(true)}
                     >
-                        Add New Role
+                        + Add New Role
                     </button>
                 )}
             </div>
@@ -181,13 +188,20 @@ function RolesPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
                 {/* Filter out plugin roles - only show core system roles in main Roles page */}
                 {roles.filter(role => !role.plugin_name).map((role) => (
-                    <div key={role.id} className="card">
+                    <div key={role.id} className="bg-white rounded-xl shadow-lg border border-gray-100 p-6 hover:shadow-xl transition-all duration-300">
                         <div className="flex justify-between items-start mb-4">
-                            <div>
-                                <h3 className="text-lg font-semibold text-gray-900">{role.name}</h3>
-                                <p className="text-sm text-gray-600">{role.description}</p>
+                            <div className="flex items-start space-x-3">
+                                <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-lg flex items-center justify-center shadow-md flex-shrink-0">
+                                    <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                    </svg>
+                                </div>
+                                <div className="flex-1">
+                                    <h3 className="text-lg font-semibold text-gray-900 mb-1">{role.name}</h3>
+                                    <p className="text-sm text-gray-600">{role.description || 'No description'}</p>
+                                </div>
                             </div>
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-100 text-teal-800 border border-teal-200">
                                 {role.user_roles?.length || 0} users
                             </span>
                         </div>
@@ -199,7 +213,7 @@ function RolesPage() {
                                     role.permissions.map((permission, index) => (
                                         <span
                                             key={index}
-                                            className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-blue-100 text-blue-800"
+                                            className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-200"
                                         >
                                             {permission.name || 'Unknown'}
                                         </span>
@@ -210,25 +224,25 @@ function RolesPage() {
                             </div>
                         </div>
 
-                        <div className="flex space-x-2">
+                        <div className="flex space-x-2 pt-4 border-t border-gray-100">
                             {isAdmin ? (
                                 <>
                                     <button
                                         onClick={() => handleEditRole(role)}
-                                        className="btn-secondary flex-1"
+                                        className="flex-1 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium rounded-lg transition-colors duration-200"
                                     >
                                         Edit
                                     </button>
                                     <button
                                         onClick={() => handleDeleteRole(role)}
-                                        className="btn-danger flex-1"
+                                        className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                                         disabled={role.is_system_role}
                                     >
                                         Delete
                                     </button>
                                 </>
                             ) : (
-                                <div className="text-sm text-gray-500 py-2">
+                                <div className="text-sm text-gray-500 py-2 w-full text-center">
                                     Read-only mode
                                 </div>
                             )}
@@ -278,7 +292,7 @@ function RolesPage() {
                                 <button type="button" onClick={() => setShowAddModal(false)} className="btn-secondary">
                                     Cancel
                                 </button>
-                                <button type="submit" className="btn-primary">
+                                <button type="submit" className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-lg font-medium hover:from-emerald-700 hover:to-teal-700 shadow-md hover:shadow-lg transition-all duration-200">
                                     Create Role
                                 </button>
                             </div>
@@ -324,7 +338,7 @@ function RolesPage() {
                                                     onClick={() => togglePermission(permission.id, isAssigned)}
                                                     disabled={loadingPermissions[permission.id]}
                                                     className={`px-4 py-2 rounded-md text-sm font-medium transition-all duration-200 ${isAssigned
-                                                        ? 'bg-green-100 text-green-800 hover:bg-green-200'
+                                                        ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border border-emerald-200'
                                                         : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
                                                         } ${loadingPermissions[permission.id]
                                                             ? 'opacity-50 cursor-not-allowed'

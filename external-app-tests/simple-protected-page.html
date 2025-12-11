@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Protected Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 { color: #333; }
+        .user-info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        button {
+            padding: 10px 20px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #c82333;
+        }
+        .loading {
+            text-align: center;
+            color: #666;
+            padding: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="content" class="loading">
+            <p>🔒 Checking authentication...</p>
+        </div>
+    </div>
+
+    <!-- Include the Modern UserSpice Auth library -->
+    <script src="modern-userspice-auth.js"></script>
+    
+    <!-- One-liner to secure this page! -->
+    <script>
+        // This is like UserSpice's securePage() - one simple call!
+        ModernUserSpiceAuth.securePage({
+            onSuccess: (userData) => {
+                // User is authenticated - show the page content
+                document.getElementById('content').innerHTML = `
+                    <h1>🎉 Welcome, ${userData.username}!</h1>
+                    <p>This page is protected and you are successfully authenticated.</p>
+                    
+                    <div class="user-info">
+                        <h3>Your Information:</h3>
+                        <p><strong>Email:</strong> ${userData.email}</p>
+                        <p><strong>Username:</strong> ${userData.username}</p>
+                        <p><strong>Roles:</strong> ${userData.roles ? userData.roles.map(r => r.name).join(', ') : 'None'}</p>
+                        <p><strong>User ID:</strong> ${userData.id}</p>
+                    </div>
+                    
+                    <button onclick="ModernUserSpiceAuth.logout()">Logout</button>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>
+

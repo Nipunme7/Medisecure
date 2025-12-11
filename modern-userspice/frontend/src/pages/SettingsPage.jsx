@@ -2,8 +2,8 @@ import { useState } from 'react'
 
 function SettingsPage() {
     const [settings, setSettings] = useState({
-        siteName: 'Modern UserSpice',
-        siteDescription: 'A modular user management framework',
+        siteName: 'MediSecure',
+        siteDescription: 'Secure Healthcare Management Platform',
         allowRegistration: true,
         requireEmailVerification: true,
         sessionTimeout: 30,
@@ -25,10 +25,18 @@ function SettingsPage() {
     }
 
     return (
-        <div className="space-y-6">
-            <div>
-                <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
-                <p className="text-gray-600">Configure your application settings</p>
+        <div className="max-w-7xl mx-auto space-y-6">
+            <div className="flex items-center space-x-4">
+                <div className="w-12 h-12 bg-gradient-to-br from-teal-600 to-emerald-600 rounded-xl flex items-center justify-center shadow-md">
+                    <svg className="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 className="text-3xl font-bold bg-gradient-to-r from-teal-600 to-emerald-600 bg-clip-text text-transparent">System Settings</h1>
+                    <p className="text-gray-600 mt-1">Configure MediSecure platform settings</p>
+                </div>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-6">
@@ -76,7 +84,7 @@ function SettingsPage() {
                                 name="allowRegistration"
                                 checked={settings.allowRegistration}
                                 onChange={handleChange}
-                                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                                className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
                             />
                             <label htmlFor="allowRegistration" className="ml-2 block text-sm text-gray-900">
                                 Allow user registration
@@ -89,7 +97,7 @@ function SettingsPage() {
                                 name="requireEmailVerification"
                                 checked={settings.requireEmailVerification}
                                 onChange={handleChange}
-                                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                                className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
                             />
                             <label htmlFor="requireEmailVerification" className="ml-2 block text-sm text-gray-900">
                                 Require email verification
@@ -139,7 +147,7 @@ function SettingsPage() {
                 </div>
 
                 <div className="flex justify-end">
-                    <button type="submit" className="btn-primary">
+                    <button type="submit" className="px-6 py-3 bg-gradient-to-r from-teal-600 to-emerald-600 text-white rounded-lg font-medium hover:from-teal-700 hover:to-emerald-700 shadow-md hover:shadow-lg transition-all duration-200">
                         Save Settings
                     </button>
                 </div>

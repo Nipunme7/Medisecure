@@ -47,8 +47,15 @@ function Navbar({ plugins = [] }) {
                 <div className="flex justify-between h-16">
                     {/* Logo and Navigation */}
                     <div className="flex items-center space-x-8">
-                        <Link to="/dashboard" className="text-xl font-bold text-gray-900 hover:text-blue-600">
-                            Modern UserSpice
+                        <Link to="/dashboard" className="flex items-center space-x-2 group">
+                            <div className="w-8 h-8 bg-gradient-to-br from-teal-600 to-emerald-600 rounded-lg flex items-center justify-center shadow-md group-hover:shadow-lg transition-shadow">
+                                <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                </svg>
+                            </div>
+                            <span className="text-xl font-bold bg-gradient-to-r from-teal-600 to-emerald-600 bg-clip-text text-transparent">
+                                MediSecure
+                            </span>
                         </Link>
 
                         {/* Navigation Links */}
@@ -58,7 +65,7 @@ function Navbar({ plugins = [] }) {
                                     key={item.name}
                                     to={item.href}
                                     className={`flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors ${location.pathname === item.href
-                                            ? 'bg-blue-100 text-blue-700'
+                                            ? 'bg-teal-100 text-teal-700'
                                             : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
                                         }`}
                                 >
@@ -76,7 +83,7 @@ function Navbar({ plugins = [] }) {
                                             key={item.name}
                                             to={item.href}
                                             className={`flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors ${location.pathname === item.href
-                                                    ? 'bg-blue-100 text-blue-700'
+                                                    ? 'bg-teal-100 text-teal-700'
                                                     : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
                                                 }`}
                                         >
@@ -104,7 +111,7 @@ function Navbar({ plugins = [] }) {
                                 onClick={() => setIsProfileOpen(!isProfileOpen)}
                                 className="flex items-center space-x-2 text-gray-700 hover:text-gray-900"
                             >
-                                <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
+                                <div className="w-8 h-8 bg-gradient-to-br from-teal-600 to-emerald-600 rounded-full flex items-center justify-center shadow-md">
                                     <span className="text-white text-sm font-medium">
                                         {(user?.full_name || user?.username)?.charAt(0).toUpperCase() || 'U'}
                                     </span>
@@ -158,7 +165,7 @@ function Navbar({ plugins = [] }) {
                                     to={item.href}
                                     onClick={() => setIsMobileMenuOpen(false)}
                                     className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${location.pathname === item.href
-                                            ? 'bg-blue-100 text-blue-700'
+                                            ? 'bg-teal-100 text-teal-700'
                                             : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
                                         }`}
                                 >
@@ -178,7 +185,7 @@ function Navbar({ plugins = [] }) {
                                             to={item.href}
                                             onClick={() => setIsMobileMenuOpen(false)}
                                             className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${location.pathname === item.href
-                                                    ? 'bg-blue-100 text-blue-700'
+                                                    ? 'bg-teal-100 text-teal-700'
                                                     : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
                                                 }`}
                                         >

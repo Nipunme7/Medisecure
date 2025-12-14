@@ -285,7 +285,7 @@ function ClinicalDashboard() {
     if (contextLoading || loading) {
         return (
             <div className="flex items-center justify-center h-64">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-600"></div>
             </div>
         );
     }
@@ -339,7 +339,7 @@ function ClinicalDashboard() {
                     <div className="mb-3 flex justify-end">
                         <a
                             href="/clinical/admin"
-                            className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                            className="inline-flex items-center px-4 py-2 bg-gradient-to-r from-teal-600 to-emerald-600 text-white rounded-lg hover:from-teal-700 hover:to-emerald-700 transition-colors"
                         >
                             <span className="mr-2">⚙️</span>
                             Admin Panel
@@ -392,15 +392,15 @@ function ClinicalDashboard() {
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     {/* Total Subjects Card */}
                     <div className="lg:col-span-1">
-                        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl border border-blue-200 p-6">
+                        <div className="bg-gradient-to-br from-teal-50 to-emerald-50 rounded-xl border border-teal-200 p-6">
                             <div className="flex items-center justify-between mb-4">
-                                <div className="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center shadow-md">
+                                <div className="w-12 h-12 bg-gradient-to-br from-teal-500 to-emerald-500 rounded-xl flex items-center justify-center shadow-md">
                                     <span className="text-white text-2xl">👥</span>
                 </div>
             </div>
-                            <h3 className="text-sm font-semibold text-blue-900 mb-1">Total Subjects</h3>
-                            <p className="text-4xl font-bold text-blue-600 mb-2">{totalSubjects}</p>
-                            <p className="text-xs text-blue-700">Enrolled in trial</p>
+                            <h3 className="text-sm font-semibold text-teal-900 mb-1">Total Subjects</h3>
+                            <p className="text-4xl font-bold text-teal-600 mb-2">{totalSubjects}</p>
+                            <p className="text-xs text-teal-700">Enrolled in trial</p>
                         </div>
                     </div>
                     
@@ -418,7 +418,7 @@ function ClinicalDashboard() {
                                     {subjects.map((subject) => (
                                         <div
                                             key={`subject-${subject.id}-${selectedTrial?.trial?.id}`}
-                                            className="bg-white rounded-lg border border-gray-200 p-3 hover:border-blue-300 hover:shadow-md transition-all duration-200"
+                                            className="bg-white rounded-lg border border-gray-200 p-3 hover:border-teal-300 hover:shadow-md transition-all duration-200"
                                         >
                                             <p className="text-sm font-semibold text-gray-900">{subject.case_id}</p>
                                             {subject.subject_id && (
@@ -444,15 +444,15 @@ function ClinicalDashboard() {
                 {/* Admin View - All Trials */}
                 {isAdmin && (
                     <>
-                        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl shadow-lg border border-blue-200 p-6 hover:shadow-xl transition-shadow duration-300">
+                        <div className="bg-gradient-to-br from-teal-50 to-emerald-50 rounded-2xl shadow-lg border border-teal-200 p-6 hover:shadow-xl transition-shadow duration-300">
                             <div className="flex items-center justify-between mb-4">
-                                <div className="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center shadow-md">
+                                <div className="w-12 h-12 bg-gradient-to-br from-teal-500 to-emerald-500 rounded-xl flex items-center justify-center shadow-md">
                                     <span className="text-white text-2xl">📊</span>
                                 </div>
                             </div>
-                            <h3 className="text-sm font-semibold text-blue-900 mb-1">Total Trials</h3>
-                            <p className="text-4xl font-bold text-blue-600 mb-2">{stats.totalTrials}</p>
-                            <p className="text-xs text-blue-700">All trials in system</p>
+                            <h3 className="text-sm font-semibold text-teal-900 mb-1">Total Trials</h3>
+                            <p className="text-4xl font-bold text-teal-600 mb-2">{stats.totalTrials}</p>
+                            <p className="text-xs text-teal-700">All trials in system</p>
                         </div>
                         <div className="card">
                             <h3 className="text-lg font-semibold text-gray-900 mb-2">Active Trials</h3>
@@ -477,7 +477,7 @@ function ClinicalDashboard() {
                     <>
                         <div className="card">
                             <h3 className="text-lg font-semibold text-gray-900 mb-2">My Trials</h3>
-                            <p className="text-3xl font-bold text-blue-600">{stats.myTrials}</p>
+                            <p className="text-3xl font-bold text-teal-600">{stats.myTrials}</p>
                             <p className="text-sm text-gray-500">Trials I manage</p>
                         </div>
                         <div className="card">
@@ -503,7 +503,7 @@ function ClinicalDashboard() {
                     <>
                         <div className="card">
                             <h3 className="text-lg font-semibold text-gray-900 mb-2">Coordinated Trials</h3>
-                            <p className="text-3xl font-bold text-blue-600">{stats.myTrials}</p>
+                            <p className="text-3xl font-bold text-teal-600">{stats.myTrials}</p>
                             <p className="text-sm text-gray-500">Trials I coordinate</p>
                         </div>
                         <div className="card">
@@ -529,7 +529,7 @@ function ClinicalDashboard() {
                     <>
                         <div className="card">
                             <h3 className="text-lg font-semibold text-gray-900 mb-2">Available Trials</h3>
-                            <p className="text-3xl font-bold text-blue-600">{stats.totalTrials}</p>
+                            <p className="text-3xl font-bold text-teal-600">{stats.totalTrials}</p>
                             <p className="text-sm text-gray-500">Trials for analysis</p>
                         </div>
                         <div className="card">
@@ -555,7 +555,7 @@ function ClinicalDashboard() {
                     <>
                         <div className="card">
                             <h3 className="text-lg font-semibold text-gray-900 mb-2">Monitored Trials</h3>
-                            <p className="text-3xl font-bold text-blue-600">{stats.myTrials}</p>
+                            <p className="text-3xl font-bold text-teal-600">{stats.myTrials}</p>
                             <p className="text-sm text-gray-500">Trials I monitor</p>
                         </div>
                         <div className="card">
@@ -581,7 +581,7 @@ function ClinicalDashboard() {
                     <>
                         <div className="card">
                             <h3 className="text-lg font-semibold text-gray-900 mb-2">Data Trials</h3>
-                            <p className="text-3xl font-bold text-blue-600">{stats.myTrials}</p>
+                            <p className="text-3xl font-bold text-teal-600">{stats.myTrials}</p>
                             <p className="text-sm text-gray-500">Trials I coordinate data for</p>
                         </div>
                         <div className="card">
@@ -607,7 +607,7 @@ function ClinicalDashboard() {
                     <>
                         <div className="card">
                             <h3 className="text-lg font-semibold text-gray-900 mb-2">Assigned Trials</h3>
-                            <p className="text-3xl font-bold text-blue-600">{stats.myTrials}</p>
+                            <p className="text-3xl font-bold text-teal-600">{stats.myTrials}</p>
                             <p className="text-sm text-gray-500">Trials I assist with</p>
                         </div>
                         <div className="card">

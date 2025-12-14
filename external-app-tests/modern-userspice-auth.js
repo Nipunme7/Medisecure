@@ -11,7 +11,7 @@ const ModernUserSpiceAuth = (function () {
     // Default configuration (can be overridden)
     let BASE_URL = 'http://localhost:8000';
     let LOGIN_PAGE = 'test-auth.html';
-    
+
     /**
      * Configure the library (call before using other functions)
      * @param {Object} config - Configuration object

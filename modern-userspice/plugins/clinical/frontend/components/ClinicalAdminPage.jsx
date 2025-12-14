@@ -52,7 +52,7 @@ function ClinicalAdminPage() {
                 console.log('   All trial IDs:', trialIds);
                 console.log('   All trial_ids:', trialIdStrings);
                 console.log('   Full trial_ids array (expanded):', JSON.stringify(trialIdStrings));
-                
+
                 // Check if the recently created trial is in the list
                 const recentTrialId = sessionStorage.getItem('lastCreatedTrialId');
                 if (recentTrialId) {
@@ -74,7 +74,7 @@ function ClinicalAdminPage() {
         return (
             <div className="flex min-h-screen items-center justify-center bg-gray-50">
                 <div className="text-center">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-600 mx-auto mb-4"></div>
                     <p className="text-black">Loading...</p>
                 </div>
             </div>
@@ -89,7 +89,7 @@ function ClinicalAdminPage() {
                     <p className="text-black mb-6">You don't have permission to access this page.</p>
                     <button
                         onClick={() => navigate('/clinical')}
-                        className="px-4 py-2 bg-blue-600 text-black rounded-lg hover:bg-blue-700"
+                        className="px-4 py-2 bg-gradient-to-r from-teal-600 to-emerald-600 text-white rounded-lg hover:from-teal-700 hover:to-emerald-700"
                     >
                         Go to Dashboard
                     </button>
@@ -105,15 +105,15 @@ function ClinicalAdminPage() {
             <div className={`transition-all duration-300 flex-shrink-0 ${sidebarCollapsed ? 'w-20' : 'w-72'}`}></div>
             <div className="flex-1 flex flex-col min-w-0">
                 <div className="bg-gradient-to-r from-blue-600 to-indigo-600 shadow-lg">
-                    <div className="px-8 py-6">
-                        <div className="flex items-center justify-start gap-6">
+                    <div className="px-12 py-10">
+                        <div className="flex items-center justify-between gap-10">
                             <div className="flex-1">
-                                <h1 className="text-3xl font-bold text-black mb-2">Clinical Trial Administration</h1>
-                                <p className="text-black text-sm">Manage trials, subjects, and user assignments</p>
+                                <h1 className="text-3xl font-bold text-black mb-4">Clinical Trial Administration</h1>
+                                <p className="text-black text-base">Manage trials, subjects, and user assignments</p>
                             </div>
                             <button
                                 onClick={() => navigate('/clinical')}
-                                className="inline-flex items-center px-6 py-3 bg-white/95 hover:bg-white text-gray-800 rounded-xl transition-all duration-200 shadow-md hover:shadow-lg font-semibold border-2 border-white/30 hover:border-white/50 backdrop-blur-sm"
+                                className="inline-flex items-center px-6 py-3 bg-white/95 hover:bg-white text-gray-800 rounded-xl transition-all duration-200 shadow-md hover:shadow-lg font-semibold border-2 border-white/30 hover:border-white/50 backdrop-blur-sm flex-shrink-0"
                             >
                                 <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -131,44 +131,40 @@ function ClinicalAdminPage() {
                                 <nav className="flex space-x-1 px-4">
                                     <button
                                         onClick={() => setAdminTab('trials')}
-                                        className={`py-3 px-6 border-b-2 font-semibold text-sm transition-all duration-200 ${
-                                            adminTab === 'trials'
-                                    ? 'border-blue-600 text-blue-600 bg-white'
-                                    : 'border-transparent text-black hover:text-blue-600 hover:bg-white/50'
-                                        }`}
+                                        className={`py-3 px-6 border-b-2 font-semibold text-sm transition-all duration-200 ${adminTab === 'trials'
+                                            ? 'border-teal-600 text-teal-600 bg-white'
+                                            : 'border-transparent text-gray-700 hover:text-teal-600 hover:bg-white/50'
+                                            }`}
                                     >
                                         <span className="mr-2">📊</span>
                                         Trials Management
                                     </button>
                                     <button
                                         onClick={() => setAdminTab('subjects')}
-                                        className={`py-3 px-6 border-b-2 font-semibold text-sm transition-all duration-200 ${
-                                            adminTab === 'subjects'
-                                    ? 'border-blue-600 text-blue-600 bg-white'
-                                    : 'border-transparent text-black hover:text-blue-600 hover:bg-white/50'
-                                        }`}
+                                        className={`py-3 px-6 border-b-2 font-semibold text-sm transition-all duration-200 ${adminTab === 'subjects'
+                                            ? 'border-teal-600 text-teal-600 bg-white'
+                                            : 'border-transparent text-gray-700 hover:text-teal-600 hover:bg-white/50'
+                                            }`}
                                     >
                                         <span className="mr-2">👥</span>
                                         Subjects / Case IDs
                                     </button>
                                     <button
                                         onClick={() => setAdminTab('users')}
-                                        className={`py-3 px-6 border-b-2 font-semibold text-sm transition-all duration-200 ${
-                                            adminTab === 'users'
-                                    ? 'border-blue-600 text-blue-600 bg-white'
-                                    : 'border-transparent text-black hover:text-blue-600 hover:bg-white/50'
-                                        }`}
+                                        className={`py-3 px-6 border-b-2 font-semibold text-sm transition-all duration-200 ${adminTab === 'users'
+                                            ? 'border-teal-600 text-teal-600 bg-white'
+                                            : 'border-transparent text-gray-700 hover:text-teal-600 hover:bg-white/50'
+                                            }`}
                                     >
                                         <span className="mr-2">👤</span>
                                         Trial Assignments
                                     </button>
                                     <button
                                         onClick={() => setAdminTab('system-roles')}
-                                        className={`py-3 px-6 border-b-2 font-semibold text-sm transition-all duration-200 ${
-                                            adminTab === 'system-roles'
-                                    ? 'border-blue-600 text-blue-600 bg-white'
-                                    : 'border-transparent text-black hover:text-blue-600 hover:bg-white/50'
-                                        }`}
+                                        className={`py-3 px-6 border-b-2 font-semibold text-sm transition-all duration-200 ${adminTab === 'system-roles'
+                                            ? 'border-teal-600 text-teal-600 bg-white'
+                                            : 'border-transparent text-gray-700 hover:text-teal-600 hover:bg-white/50'
+                                            }`}
                                     >
                                         <span className="mr-2">🔐</span>
                                         System Roles
@@ -177,37 +173,37 @@ function ClinicalAdminPage() {
                             </div>
                             <div className="p-6">
 
-                            {/* Trials Management Tab */}
-                            {adminTab === 'trials' && (
-                                <TrialsManagementTab
-                                    trials={trials}
-                                    loading={loading}
-                                    onRefresh={loadTrials}
-                                />
-                            )}
+                                {/* Trials Management Tab */}
+                                {adminTab === 'trials' && (
+                                    <TrialsManagementTab
+                                        trials={trials}
+                                        loading={loading}
+                                        onRefresh={loadTrials}
+                                    />
+                                )}
 
-                            {/* Subjects Management Tab */}
-                            {adminTab === 'subjects' && (
-                                <SubjectsManagementTab
-                                    trials={trials}
-                                    loading={loading}
-                                    onRefresh={loadTrials}
-                                />
-                            )}
+                                {/* Subjects Management Tab */}
+                                {adminTab === 'subjects' && (
+                                    <SubjectsManagementTab
+                                        trials={trials}
+                                        loading={loading}
+                                        onRefresh={loadTrials}
+                                    />
+                                )}
 
-                            {/* Trial Assignments Tab */}
-                            {adminTab === 'users' && (
-                                <UserAssignmentsTab
-                                    trials={trials}
-                                    loading={loading}
-                                    onRefresh={loadTrials}
-                                />
-                            )}
+                                {/* Trial Assignments Tab */}
+                                {adminTab === 'users' && (
+                                    <UserAssignmentsTab
+                                        trials={trials}
+                                        loading={loading}
+                                        onRefresh={loadTrials}
+                                    />
+                                )}
 
-                            {/* Plugin System Roles Tab */}
-                            {adminTab === 'system-roles' && (
-                                <PluginSystemRolesTab />
-                            )}
+                                {/* Plugin System Roles Tab */}
+                                {adminTab === 'system-roles' && (
+                                    <PluginSystemRolesTab />
+                                )}
                             </div>
                         </div>
                     </div>
@@ -390,17 +386,17 @@ function TrialsManagementTab({ trials, loading, onRefresh }) {
             console.log('Trial saved successfully:', result);
             console.log('   Created trial ID:', result.id);
             console.log('   Created trial_id:', result.trial_id);
-            
+
             // Store the created trial_id to check if it appears in the refresh
             if (result.trial_id) {
                 sessionStorage.setItem('lastCreatedTrialId', result.trial_id);
                 console.log(`   💾 Stored trial_id "${result.trial_id}" to sessionStorage for verification`);
             }
-            
+
             console.log('🔄 Closing modal and refreshing trials...');
 
             handleCloseModal();
-            
+
             // Wait a bit for modal to close, then refresh
             setTimeout(async () => {
                 console.log('🔄 Calling onRefresh...');
@@ -468,7 +464,7 @@ function TrialsManagementTab({ trials, loading, onRefresh }) {
                 </div>
                 <button
                     onClick={() => handleOpenModal(null)}
-                    className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-black rounded-xl hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 transition-all duration-200 shadow-lg hover:shadow-xl font-semibold border-2 border-transparent hover:border-blue-400/30 transform hover:-translate-y-0.5"
+                    className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-teal-600 to-emerald-600 text-white rounded-xl hover:from-teal-700 hover:to-emerald-700 transition-all duration-200 shadow-lg hover:shadow-xl font-semibold transform hover:-translate-y-0.5"
                 >
                     <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
@@ -478,7 +474,7 @@ function TrialsManagementTab({ trials, loading, onRefresh }) {
             </div>
             {loading ? (
                 <div className="text-center py-16">
-                    <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-blue-200 border-t-blue-600"></div>
+                    <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-teal-200 border-t-teal-600"></div>
                     <p className="text-black mt-4 font-medium">Loading trials...</p>
                 </div>
             ) : trials.length > 0 ? (
@@ -496,9 +492,9 @@ function TrialsManagementTab({ trials, loading, onRefresh }) {
                             </thead>
                             <tbody className="bg-white divide-y divide-gray-100">
                                 {trials.map((trial, index) => (
-                                    <tr 
-                                        key={trial.id} 
-                                        className="hover:bg-blue-50/50 transition-colors duration-150"
+                                    <tr
+                                        key={trial.id}
+                                        className="hover:bg-teal-50/50 transition-colors duration-150"
                                     >
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <span className="text-sm font-bold text-black">{trial.trial_id}</span>
@@ -529,14 +525,13 @@ function TrialsManagementTab({ trials, loading, onRefresh }) {
                                                         alert(err.response?.data?.detail || 'Failed to update status');
                                                     }
                                                 }}
-                                                className={`px-3 py-1 text-xs leading-5 font-bold rounded-lg border-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all hover:shadow-md ${
-                                                    trial.status === 'active' ? 'bg-green-100 text-green-800 border-green-300 hover:bg-green-200' :
+                                                className={`px-3 py-1 text-xs leading-5 font-bold rounded-lg border-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all hover:shadow-md ${trial.status === 'active' ? 'bg-green-100 text-green-800 border-green-300 hover:bg-green-200' :
                                                     trial.status === 'completed' ? 'bg-gray-100 text-gray-800 border-gray-300 hover:bg-gray-200' :
-                                                    trial.status === 'recruiting' ? 'bg-purple-100 text-purple-800 border-purple-300 hover:bg-purple-200' :
-                                                    trial.status === 'terminated' ? 'bg-red-100 text-red-800 border-red-300 hover:bg-red-200' :
-                                                    trial.status === 'suspended' ? 'bg-yellow-100 text-yellow-800 border-yellow-300 hover:bg-yellow-200' :
-                                                    'bg-orange-100 text-orange-800 border-orange-300 hover:bg-orange-200'
-                                                }`}
+                                                        trial.status === 'recruiting' ? 'bg-purple-100 text-purple-800 border-purple-300 hover:bg-purple-200' :
+                                                            trial.status === 'terminated' ? 'bg-red-100 text-red-800 border-red-300 hover:bg-red-200' :
+                                                                trial.status === 'suspended' ? 'bg-yellow-100 text-yellow-800 border-yellow-300 hover:bg-yellow-200' :
+                                                                    'bg-orange-100 text-orange-800 border-orange-300 hover:bg-orange-200'
+                                                    }`}
                                             >
                                                 {trialStatuses.map(status => (
                                                     <option key={status.value} value={status.value}>
@@ -549,7 +544,7 @@ function TrialsManagementTab({ trials, loading, onRefresh }) {
                                             <div className="flex items-center justify-end space-x-3">
                                                 <button
                                                     onClick={() => handleOpenModal(trial)}
-                                                    className="inline-flex items-center px-3 py-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-150 font-medium"
+                                                    className="inline-flex items-center px-3 py-1.5 text-teal-600 hover:text-teal-800 hover:bg-teal-50 rounded-lg transition-all duration-150 font-medium"
                                                 >
                                                     <svg className="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -582,7 +577,7 @@ function TrialsManagementTab({ trials, loading, onRefresh }) {
                     <p className="mt-2 text-sm text-black mb-6">Get started by creating a new clinical trial.</p>
                     <button
                         onClick={() => handleOpenModal(null)}
-                        className="inline-flex items-center px-4 py-2 bg-blue-600 text-black rounded-lg hover:bg-blue-700 transition-colors font-medium"
+                        className="inline-flex items-center px-4 py-2 bg-gradient-to-r from-teal-600 to-emerald-600 text-white rounded-lg hover:from-teal-700 hover:to-emerald-700 transition-colors font-medium"
                     >
                         <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -594,10 +589,10 @@ function TrialsManagementTab({ trials, loading, onRefresh }) {
 
             {/* Trial Modal */}
             {showModal && (
-                <div 
+                <div
                     className="fixed inset-0 bg-black flex items-center justify-center z-[99999] p-2 sm:p-4 overflow-y-auto"
                     onClick={handleCloseModal}
-                    style={{ 
+                    style={{
                         zIndex: 99999,
                         backgroundColor: 'rgba(0, 0, 0, 0.9)',
                         backdropFilter: 'blur(8px)',
@@ -607,10 +602,10 @@ function TrialsManagementTab({ trials, loading, onRefresh }) {
                         paddingBottom: '2rem'
                     }}
                 >
-                    <div 
+                    <div
                         className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full my-auto overflow-hidden flex flex-col relative"
                         onClick={(e) => e.stopPropagation()}
-                        style={{ 
+                        style={{
                             zIndex: 100000,
                             backgroundColor: '#ffffff',
                             maxHeight: 'calc(100vh - 4rem)',
@@ -648,386 +643,386 @@ function TrialsManagementTab({ trials, loading, onRefresh }) {
                         {/* Form Content */}
                         <div className="flex-1 overflow-y-auto bg-white" style={{ maxHeight: 'calc(100vh - 12rem)' }}>
                             <form onSubmit={handleSubmit} className="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8 bg-white">
-                            {error && (
-                                <div className="bg-red-50 border-l-4 border-red-500 text-red-800 px-4 py-4 rounded-lg shadow-sm flex items-start space-x-3 animate-shake">
-                                    <svg className="w-5 h-5 text-red-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                    </svg>
-                                    <div>
-                                        <p className="font-semibold">Error</p>
-                                        <p className="text-sm mt-1">{error}</p>
+                                {error && (
+                                    <div className="bg-red-50 border-l-4 border-red-500 text-red-800 px-4 py-4 rounded-lg shadow-sm flex items-start space-x-3 animate-shake">
+                                        <svg className="w-5 h-5 text-red-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                        <div>
+                                            <p className="font-semibold">Error</p>
+                                            <p className="text-sm mt-1">{error}</p>
+                                        </div>
                                     </div>
-                                </div>
-                            )}
+                                )}
 
-                            {/* Basic Information Section */}
-                            <div className="space-y-6">
-                                <div className="flex items-center space-x-2 pb-2 border-b border-gray-200">
-                                    <svg className="w-5 h-5 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ width: '20px', height: '20px', minWidth: '20px', minHeight: '20px', maxWidth: '20px', maxHeight: '20px' }}>
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                    </svg>
-                                    <h3 className="text-lg font-bold text-gray-900">Basic Information</h3>
-                                </div>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    {/* Trial ID */}
-                                    <div className="space-y-2">
-                                        <label className="flex items-center text-sm font-semibold text-gray-700">
-                                            <svg className="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
-                                            </svg>
-                                            Trial ID <span className="text-red-500 ml-1">*</span>
-                                        </label>
-                                        <div className="relative">
+                                {/* Basic Information Section */}
+                                <div className="space-y-6">
+                                    <div className="flex items-center space-x-2 pb-2 border-b border-gray-200">
+                                        <svg className="w-5 h-5 text-teal-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ width: '20px', height: '20px', minWidth: '20px', minHeight: '20px', maxWidth: '20px', maxHeight: '20px' }}>
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                        <h3 className="text-lg font-bold text-gray-900">Basic Information</h3>
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        {/* Trial ID */}
+                                        <div className="space-y-2">
+                                            <label className="flex items-center text-sm font-semibold text-gray-700">
+                                                <svg className="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
+                                                </svg>
+                                                Trial ID <span className="text-red-500 ml-1">*</span>
+                                            </label>
+                                            <div className="relative">
+                                                <input
+                                                    type="text"
+                                                    name="trial_id"
+                                                    value={formData.trial_id}
+                                                    onChange={handleInputChange}
+                                                    required
+                                                    disabled={!!editingTrial}
+                                                    className={`w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white font-medium transition-all shadow-sm hover:shadow-md ${editingTrial ? 'bg-gray-50 cursor-not-allowed opacity-75' : 'hover:border-gray-400'}`}
+                                                    placeholder="e.g., TRIAL-001"
+                                                />
+                                                <svg className={`absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 ${editingTrial ? 'text-gray-400' : 'text-gray-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
+                                                </svg>
+                                            </div>
+                                            {editingTrial && (
+                                                <p className="text-xs text-gray-500 flex items-center mt-1">
+                                                    <svg className="w-3 h-3 mr-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ width: '12px', height: '12px', minWidth: '12px', minHeight: '12px', maxWidth: '12px', maxHeight: '12px' }}>
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                    </svg>
+                                                    <span>Trial ID cannot be changed</span>
+                                                </p>
+                                            )}
+                                        </div>
+
+                                        {/* Title */}
+                                        <div className="space-y-2">
+                                            <label className="flex items-center text-sm font-semibold text-gray-700">
+                                                <svg className="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                                </svg>
+                                                Title <span className="text-red-500 ml-1">*</span>
+                                            </label>
                                             <input
                                                 type="text"
-                                                name="trial_id"
-                                                value={formData.trial_id}
+                                                name="title"
+                                                value={formData.title}
                                                 onChange={handleInputChange}
                                                 required
-                                                disabled={!!editingTrial}
-                                                className={`w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white font-medium transition-all shadow-sm hover:shadow-md ${editingTrial ? 'bg-gray-50 cursor-not-allowed opacity-75' : 'hover:border-gray-400'}`}
-                                                placeholder="e.g., TRIAL-001"
+                                                className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400"
+                                                placeholder="Enter trial title"
                                             />
-                                            <svg className={`absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 ${editingTrial ? 'text-gray-400' : 'text-gray-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
-                                            </svg>
                                         </div>
-                                        {editingTrial && (
-                                            <p className="text-xs text-gray-500 flex items-center mt-1">
-                                                <svg className="w-3 h-3 mr-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ width: '12px', height: '12px', minWidth: '12px', minHeight: '12px', maxWidth: '12px', maxHeight: '12px' }}>
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+
+                                        {/* Status */}
+                                        <div className="space-y-2">
+                                            <label className="flex items-center text-sm font-semibold text-gray-700">
+                                                <svg className="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                                 </svg>
-                                                <span>Trial ID cannot be changed</span>
-                                            </p>
-                                        )}
+                                                Status <span className="text-red-500 ml-1">*</span>
+                                            </label>
+                                            <div className="relative">
+                                                <select
+                                                    name="status"
+                                                    value={formData.status}
+                                                    onChange={handleInputChange}
+                                                    required
+                                                    className="w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white font-medium appearance-none cursor-pointer transition-all shadow-sm hover:shadow-md hover:border-gray-400"
+                                                >
+                                                    {trialStatuses.map(status => (
+                                                        <option key={status.value} value={status.value}>
+                                                            {status.label}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                                <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                </svg>
+                                                <svg className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                                                </svg>
+                                            </div>
+                                        </div>
+
+                                        {/* Location */}
+                                        <div className="space-y-2">
+                                            <label className="flex items-center text-sm font-semibold text-gray-700">
+                                                <svg className="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                </svg>
+                                                Location
+                                            </label>
+                                            <div className="relative">
+                                                <input
+                                                    type="text"
+                                                    name="location"
+                                                    value={formData.location}
+                                                    onChange={handleInputChange}
+                                                    className="w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400"
+                                                    placeholder="e.g., New York, NY"
+                                                />
+                                                <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                </svg>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Dates Section */}
+                                <div className="space-y-6">
+                                    <div className="flex items-center space-x-2 pb-2 border-b border-gray-200">
+                                        <svg className="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
+                                        <h3 className="text-lg font-bold text-gray-900">Trial Dates</h3>
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                                        {/* Start Date */}
+                                        <div className="space-y-2">
+                                            <label className="flex items-center text-sm font-semibold text-gray-700">
+                                                <svg className="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                                </svg>
+                                                Start Date
+                                            </label>
+                                            <div className="relative">
+                                                <input
+                                                    type="date"
+                                                    name="start_date"
+                                                    value={formData.start_date}
+                                                    onChange={handleInputChange}
+                                                    className="w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400"
+                                                />
+                                                <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                                </svg>
+                                            </div>
+                                        </div>
+
+                                        {/* End Date */}
+                                        <div className="space-y-2">
+                                            <label className="flex items-center text-sm font-semibold text-gray-700">
+                                                <svg className="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                                </svg>
+                                                End Date
+                                            </label>
+                                            <div className="relative">
+                                                <input
+                                                    type="date"
+                                                    name="end_date"
+                                                    value={formData.end_date}
+                                                    onChange={handleInputChange}
+                                                    className="w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400"
+                                                />
+                                                <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                                </svg>
+                                            </div>
+                                        </div>
+
+                                        {/* Enrollment Start Date */}
+                                        <div className="space-y-2">
+                                            <label className="flex items-center text-sm font-semibold text-gray-700">
+                                                <svg className="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                </svg>
+                                                Enrollment Start Date
+                                            </label>
+                                            <div className="relative">
+                                                <input
+                                                    type="date"
+                                                    name="enrollment_start_date"
+                                                    value={formData.enrollment_start_date}
+                                                    onChange={handleInputChange}
+                                                    className="w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400"
+                                                />
+                                                <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                </svg>
+                                            </div>
+                                        </div>
+
+                                        {/* Enrollment End Date */}
+                                        <div className="space-y-2">
+                                            <label className="flex items-center text-sm font-semibold text-gray-700">
+                                                <svg className="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                </svg>
+                                                Enrollment End Date
+                                            </label>
+                                            <div className="relative">
+                                                <input
+                                                    type="date"
+                                                    name="enrollment_end_date"
+                                                    value={formData.enrollment_end_date}
+                                                    onChange={handleInputChange}
+                                                    className="w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400"
+                                                />
+                                                <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                </svg>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Additional Information Section */}
+                                <div className="space-y-6">
+                                    <div className="flex items-center space-x-2 pb-2 border-b border-gray-200">
+                                        <svg className="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                        </svg>
+                                        <h3 className="text-lg font-bold text-gray-900">Additional Information</h3>
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                                        {/* Protocol Number */}
+                                        <div className="space-y-2">
+                                            <label className="flex items-center text-sm font-semibold text-gray-700">
+                                                <svg className="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                                </svg>
+                                                Protocol Number
+                                            </label>
+                                            <div className="relative">
+                                                <input
+                                                    type="text"
+                                                    name="protocol_number"
+                                                    value={formData.protocol_number}
+                                                    onChange={handleInputChange}
+                                                    className="w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400"
+                                                    placeholder="e.g., PROTO-2024-001"
+                                                />
+                                                <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                                </svg>
+                                            </div>
+                                        </div>
+
+                                        {/* NCT Number */}
+                                        <div className="space-y-2">
+                                            <label className="flex items-center text-sm font-semibold text-gray-700">
+                                                <svg className="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                                                </svg>
+                                                NCT Number
+                                            </label>
+                                            <div className="relative">
+                                                <input
+                                                    type="text"
+                                                    name="nct_number"
+                                                    value={formData.nct_number}
+                                                    onChange={handleInputChange}
+                                                    className="w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400"
+                                                    placeholder="e.g., NCT12345678"
+                                                />
+                                                <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                                                </svg>
+                                            </div>
+                                        </div>
                                     </div>
 
-                                    {/* Title */}
+                                    {/* Description */}
                                     <div className="space-y-2">
                                         <label className="flex items-center text-sm font-semibold text-gray-700">
                                             <svg className="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h7" />
                                             </svg>
-                                            Title <span className="text-red-500 ml-1">*</span>
+                                            Description
                                         </label>
-                                        <input
-                                            type="text"
-                                            name="title"
-                                            value={formData.title}
+                                        <textarea
+                                            name="description"
+                                            value={formData.description}
                                             onChange={handleInputChange}
-                                            required
-                                            className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400"
-                                            placeholder="Enter trial title"
+                                            rows={4}
+                                            className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400 resize-none"
+                                            placeholder="Enter a detailed description of the clinical trial..."
                                         />
                                     </div>
 
-                                    {/* Status */}
+                                    {/* Notes */}
                                     <div className="space-y-2">
                                         <label className="flex items-center text-sm font-semibold text-gray-700">
                                             <svg className="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                            </svg>
+                                            Notes
+                                        </label>
+                                        <textarea
+                                            name="notes"
+                                            value={formData.notes}
+                                            onChange={handleInputChange}
+                                            rows={3}
+                                            className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400 resize-none"
+                                            placeholder="Enter any additional notes or remarks..."
+                                        />
+                                    </div>
+
+                                    {/* Active Status */}
+                                    <div className="flex items-center p-4 bg-gray-50 rounded-xl border-2 border-gray-200">
+                                        <input
+                                            type="checkbox"
+                                            name="is_active"
+                                            id="is_active"
+                                            checked={formData.is_active}
+                                            onChange={handleInputChange}
+                                            className="w-5 h-5 text-teal-600 border-gray-300 rounded focus:ring-teal-500 focus:ring-2 cursor-pointer"
+                                        />
+                                        <label htmlFor="is_active" className="ml-3 flex items-center text-sm font-semibold text-gray-700 cursor-pointer">
+                                            <svg className="w-4 h-4 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                             </svg>
-                                            Status <span className="text-red-500 ml-1">*</span>
+                                            Active Trial
+                                            <span className="ml-2 text-xs text-gray-500">(Trial is currently active and visible)</span>
                                         </label>
-                                        <div className="relative">
-                                            <select
-                                                name="status"
-                                                value={formData.status}
-                                                onChange={handleInputChange}
-                                                required
-                                                className="w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white font-medium appearance-none cursor-pointer transition-all shadow-sm hover:shadow-md hover:border-gray-400"
-                                            >
-                                                {trialStatuses.map(status => (
-                                                    <option key={status.value} value={status.value}>
-                                                        {status.label}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                            <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                            </svg>
-                                            <svg className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                                            </svg>
-                                        </div>
-                                    </div>
-
-                                    {/* Location */}
-                                    <div className="space-y-2">
-                                        <label className="flex items-center text-sm font-semibold text-gray-700">
-                                            <svg className="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                                            </svg>
-                                            Location
-                                        </label>
-                                        <div className="relative">
-                                            <input
-                                                type="text"
-                                                name="location"
-                                                value={formData.location}
-                                                onChange={handleInputChange}
-                                                className="w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400"
-                                                placeholder="e.g., New York, NY"
-                                            />
-                                            <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                                            </svg>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Dates Section */}
-                            <div className="space-y-6">
-                                <div className="flex items-center space-x-2 pb-2 border-b border-gray-200">
-                                    <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                    </svg>
-                                    <h3 className="text-lg font-bold text-gray-900">Trial Dates</h3>
-                                </div>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-                                    {/* Start Date */}
-                                    <div className="space-y-2">
-                                        <label className="flex items-center text-sm font-semibold text-gray-700">
-                                            <svg className="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                            </svg>
-                                            Start Date
-                                        </label>
-                                        <div className="relative">
-                                            <input
-                                                type="date"
-                                                name="start_date"
-                                                value={formData.start_date}
-                                                onChange={handleInputChange}
-                                                className="w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400"
-                                            />
-                                            <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                            </svg>
-                                        </div>
-                                    </div>
-
-                                    {/* End Date */}
-                                    <div className="space-y-2">
-                                        <label className="flex items-center text-sm font-semibold text-gray-700">
-                                            <svg className="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                            </svg>
-                                            End Date
-                                        </label>
-                                        <div className="relative">
-                                            <input
-                                                type="date"
-                                                name="end_date"
-                                                value={formData.end_date}
-                                                onChange={handleInputChange}
-                                                className="w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400"
-                                            />
-                                            <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                            </svg>
-                                        </div>
-                                    </div>
-
-                                    {/* Enrollment Start Date */}
-                                    <div className="space-y-2">
-                                        <label className="flex items-center text-sm font-semibold text-gray-700">
-                                            <svg className="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                            </svg>
-                                            Enrollment Start Date
-                                        </label>
-                                        <div className="relative">
-                                            <input
-                                                type="date"
-                                                name="enrollment_start_date"
-                                                value={formData.enrollment_start_date}
-                                                onChange={handleInputChange}
-                                                className="w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400"
-                                            />
-                                            <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                            </svg>
-                                        </div>
-                                    </div>
-
-                                    {/* Enrollment End Date */}
-                                    <div className="space-y-2">
-                                        <label className="flex items-center text-sm font-semibold text-gray-700">
-                                            <svg className="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                            </svg>
-                                            Enrollment End Date
-                                        </label>
-                                        <div className="relative">
-                                            <input
-                                                type="date"
-                                                name="enrollment_end_date"
-                                                value={formData.enrollment_end_date}
-                                                onChange={handleInputChange}
-                                                className="w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400"
-                                            />
-                                            <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                            </svg>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Additional Information Section */}
-                            <div className="space-y-6">
-                                <div className="flex items-center space-x-2 pb-2 border-b border-gray-200">
-                                    <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                    </svg>
-                                    <h3 className="text-lg font-bold text-gray-900">Additional Information</h3>
-                                </div>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-                                    {/* Protocol Number */}
-                                    <div className="space-y-2">
-                                        <label className="flex items-center text-sm font-semibold text-gray-700">
-                                            <svg className="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                            </svg>
-                                            Protocol Number
-                                        </label>
-                                        <div className="relative">
-                                            <input
-                                                type="text"
-                                                name="protocol_number"
-                                                value={formData.protocol_number}
-                                                onChange={handleInputChange}
-                                                className="w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400"
-                                                placeholder="e.g., PROTO-2024-001"
-                                            />
-                                            <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                            </svg>
-                                        </div>
-                                    </div>
-
-                                    {/* NCT Number */}
-                                    <div className="space-y-2">
-                                        <label className="flex items-center text-sm font-semibold text-gray-700">
-                                            <svg className="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
-                                            </svg>
-                                            NCT Number
-                                        </label>
-                                        <div className="relative">
-                                            <input
-                                                type="text"
-                                                name="nct_number"
-                                                value={formData.nct_number}
-                                                onChange={handleInputChange}
-                                                className="w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400"
-                                                placeholder="e.g., NCT12345678"
-                                            />
-                                            <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
-                                            </svg>
-                                        </div>
                                     </div>
                                 </div>
 
-                                {/* Description */}
-                                <div className="space-y-2">
-                                    <label className="flex items-center text-sm font-semibold text-gray-700">
-                                        <svg className="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h7" />
-                                        </svg>
-                                        Description
-                                    </label>
-                                    <textarea
-                                        name="description"
-                                        value={formData.description}
-                                        onChange={handleInputChange}
-                                        rows={4}
-                                        className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400 resize-none"
-                                        placeholder="Enter a detailed description of the clinical trial..."
-                                    />
+                                {/* Form Actions */}
+                                <div className="sticky bottom-0 bg-white border-t-2 border-gray-200 -mx-4 sm:-mx-6 lg:-mx-8 -mb-4 sm:-mb-6 lg:-mb-8 px-4 sm:px-6 lg:px-8 py-4 sm:py-5 lg:py-6 rounded-b-2xl shadow-lg flex-shrink-0">
+                                    <div className="flex items-center justify-end space-x-4">
+                                        <button
+                                            type="button"
+                                            onClick={handleCloseModal}
+                                            className="px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 hover:border-gray-400 transition-all duration-200 font-semibold shadow-sm hover:shadow-md"
+                                            disabled={submitting}
+                                        >
+                                            Cancel
+                                        </button>
+                                        <button
+                                            type="submit"
+                                            disabled={submitting}
+                                            className="px-8 py-3 bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 text-black rounded-xl hover:from-blue-500 hover:via-indigo-500 hover:to-purple-500 transition-all duration-200 shadow-lg hover:shadow-xl font-semibold disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2 border-2 border-blue-300"
+                                        >
+                                            {submitting ? (
+                                                <>
+                                                    <svg className="animate-spin h-5 w-5 text-black" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                                    </svg>
+                                                    <span>Saving...</span>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={editingTrial ? "M5 13l4 4L19 7" : "M12 4v16m8-8H4"} />
+                                                    </svg>
+                                                    <span>{editingTrial ? 'Update Trial' : 'Create Trial'}</span>
+                                                </>
+                                            )}
+                                        </button>
+                                    </div>
                                 </div>
-
-                                {/* Notes */}
-                                <div className="space-y-2">
-                                    <label className="flex items-center text-sm font-semibold text-gray-700">
-                                        <svg className="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                        </svg>
-                                        Notes
-                                    </label>
-                                    <textarea
-                                        name="notes"
-                                        value={formData.notes}
-                                        onChange={handleInputChange}
-                                        rows={3}
-                                        className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400 resize-none"
-                                        placeholder="Enter any additional notes or remarks..."
-                                    />
-                                </div>
-
-                                {/* Active Status */}
-                                <div className="flex items-center p-4 bg-gray-50 rounded-xl border-2 border-gray-200">
-                                    <input
-                                        type="checkbox"
-                                        name="is_active"
-                                        id="is_active"
-                                        checked={formData.is_active}
-                                        onChange={handleInputChange}
-                                        className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:ring-2 cursor-pointer"
-                                    />
-                                    <label htmlFor="is_active" className="ml-3 flex items-center text-sm font-semibold text-gray-700 cursor-pointer">
-                                        <svg className="w-4 h-4 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                        </svg>
-                                        Active Trial
-                                        <span className="ml-2 text-xs text-gray-500">(Trial is currently active and visible)</span>
-                                    </label>
-                                </div>
-                            </div>
-
-                            {/* Form Actions */}
-                            <div className="sticky bottom-0 bg-white border-t-2 border-gray-200 -mx-4 sm:-mx-6 lg:-mx-8 -mb-4 sm:-mb-6 lg:-mb-8 px-4 sm:px-6 lg:px-8 py-4 sm:py-5 lg:py-6 rounded-b-2xl shadow-lg flex-shrink-0">
-                                <div className="flex items-center justify-end space-x-4">
-                                    <button
-                                        type="button"
-                                        onClick={handleCloseModal}
-                                        className="px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 hover:border-gray-400 transition-all duration-200 font-semibold shadow-sm hover:shadow-md"
-                                        disabled={submitting}
-                                    >
-                                        Cancel
-                                    </button>
-                                    <button
-                                        type="submit"
-                                        disabled={submitting}
-                                        className="px-8 py-3 bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 text-black rounded-xl hover:from-blue-500 hover:via-indigo-500 hover:to-purple-500 transition-all duration-200 shadow-lg hover:shadow-xl font-semibold disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2 border-2 border-blue-300"
-                                    >
-                                        {submitting ? (
-                                            <>
-                                                <svg className="animate-spin h-5 w-5 text-black" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                                </svg>
-                                                <span>Saving...</span>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={editingTrial ? "M5 13l4 4L19 7" : "M12 4v16m8-8H4"} />
-                                                </svg>
-                                                <span>{editingTrial ? 'Update Trial' : 'Create Trial'}</span>
-                                            </>
-                                        )}
-                                    </button>
-                                </div>
-                            </div>
-                        </form>
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -1212,11 +1207,10 @@ function SubjectsManagementTab({ trials, loading, onRefresh }) {
                 <button
                     onClick={() => handleOpenModal(null)}
                     disabled={!selectedTrialId}
-                    className={`inline-flex items-center px-6 py-3 rounded-xl transition-all duration-200 font-semibold ${
-                        selectedTrialId
-                            ? 'bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-black hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 shadow-lg hover:shadow-xl border-2 border-transparent hover:border-blue-400/30 transform hover:-translate-y-0.5'
-                            : 'bg-gray-200 text-black cursor-not-allowed'
-                    }`}
+                    className={`inline-flex items-center px-6 py-3 rounded-xl transition-all duration-200 font-semibold ${selectedTrialId
+                        ? 'bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-black hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 shadow-lg hover:shadow-xl border-2 border-transparent hover:border-blue-400/30 transform hover:-translate-y-0.5'
+                        : 'bg-gray-200 text-black cursor-not-allowed'
+                        }`}
                 >
                     <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
@@ -1231,7 +1225,7 @@ function SubjectsManagementTab({ trials, loading, onRefresh }) {
                 <select
                     value={selectedTrialId || ''}
                     onChange={(e) => setSelectedTrialId(e.target.value ? parseInt(e.target.value) : null)}
-                    className="block w-full max-w-md px-4 py-3 border-2 border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white font-medium"
+                    className="block w-full max-w-md px-4 py-3 border-2 border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white font-medium"
                 >
                     <option value="">-- Select a trial --</option>
                     {trials.map((trial) => (
@@ -1242,7 +1236,7 @@ function SubjectsManagementTab({ trials, loading, onRefresh }) {
                 </select>
                 {selectedTrial && (
                     <div className="mt-4 flex items-center space-x-4 text-sm">
-                        <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full font-semibold">
+                        <span className="px-3 py-1 bg-teal-100 text-teal-800 rounded-full font-semibold">
                             {selectedTrial.trial_id}
                         </span>
                         <span className="text-black font-medium">{selectedTrial.location}</span>
@@ -1260,7 +1254,7 @@ function SubjectsManagementTab({ trials, loading, onRefresh }) {
                 </div>
             ) : loadingSubjects ? (
                 <div className="text-center py-16">
-                    <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-blue-200 border-t-blue-600"></div>
+                    <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-teal-200 border-t-teal-600"></div>
                     <p className="text-black mt-4 font-medium">Loading subjects...</p>
                 </div>
             ) : subjects.length > 0 ? (
@@ -1299,14 +1293,13 @@ function SubjectsManagementTab({ trials, loading, onRefresh }) {
                                                         alert(err.response?.data?.detail || 'Failed to update status');
                                                     }
                                                 }}
-                                                className={`px-3 py-1 text-xs leading-5 font-bold rounded-lg border-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all hover:shadow-md capitalize ${
-                                                    subject.status === 'active' ? 'bg-green-100 text-green-800 border-green-300 hover:bg-green-200' :
+                                                className={`px-3 py-1 text-xs leading-5 font-bold rounded-lg border-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all hover:shadow-md capitalize ${subject.status === 'active' ? 'bg-green-100 text-green-800 border-green-300 hover:bg-green-200' :
                                                     subject.status === 'completed' ? 'bg-gray-100 text-gray-800 border-gray-300 hover:bg-gray-200' :
-                                                    subject.status === 'enrolled' ? 'bg-blue-100 text-blue-800 border-blue-300 hover:bg-blue-200' :
-                                                    subject.status === 'withdrawn' ? 'bg-red-100 text-red-800 border-red-300 hover:bg-red-200' :
-                                                    subject.status === 'lost_to_followup' ? 'bg-yellow-100 text-yellow-800 border-yellow-300 hover:bg-yellow-200' :
-                                                    'bg-orange-100 text-orange-800 border-orange-300 hover:bg-orange-200'
-                                                }`}
+                                                        subject.status === 'enrolled' ? 'bg-teal-100 text-teal-800 border-teal-300 hover:bg-teal-200' :
+                                                            subject.status === 'withdrawn' ? 'bg-red-100 text-red-800 border-red-300 hover:bg-red-200' :
+                                                                subject.status === 'lost_to_followup' ? 'bg-yellow-100 text-yellow-800 border-yellow-300 hover:bg-yellow-200' :
+                                                                    'bg-orange-100 text-orange-800 border-orange-300 hover:bg-orange-200'
+                                                    }`}
                                             >
                                                 {subjectStatuses.map(status => (
                                                     <option key={status.value} value={status.value}>
@@ -1322,7 +1315,7 @@ function SubjectsManagementTab({ trials, loading, onRefresh }) {
                                             <div className="flex items-center justify-end space-x-3">
                                                 <button
                                                     onClick={() => handleOpenModal(subject)}
-                                                    className="inline-flex items-center px-3 py-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-150 font-medium"
+                                                    className="inline-flex items-center px-3 py-1.5 text-teal-600 hover:text-teal-800 hover:bg-teal-50 rounded-lg transition-all duration-150 font-medium"
                                                 >
                                                     <svg className="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -1355,7 +1348,7 @@ function SubjectsManagementTab({ trials, loading, onRefresh }) {
                     <p className="mt-2 text-sm text-black mb-6">Get started by adding a new case ID for this trial.</p>
                     <button
                         onClick={() => handleOpenModal(null)}
-                        className="inline-flex items-center px-4 py-2 bg-blue-600 text-black rounded-lg hover:bg-blue-700 transition-colors font-medium"
+                        className="inline-flex items-center px-4 py-2 bg-gradient-to-r from-teal-600 to-emerald-600 text-white rounded-lg hover:from-teal-700 hover:to-emerald-700 transition-colors font-medium"
                     >
                         <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -1367,10 +1360,10 @@ function SubjectsManagementTab({ trials, loading, onRefresh }) {
 
             {/* Subject Modal */}
             {showModal && (
-                <div 
+                <div
                     className="fixed inset-0 bg-black flex items-center justify-center z-[99999] p-2 sm:p-4 overflow-y-auto"
                     onClick={handleCloseModal}
-                    style={{ 
+                    style={{
                         zIndex: 99999,
                         backgroundColor: 'rgba(0, 0, 0, 0.9)',
                         backdropFilter: 'blur(8px)',
@@ -1380,10 +1373,10 @@ function SubjectsManagementTab({ trials, loading, onRefresh }) {
                         paddingBottom: '2rem'
                     }}
                 >
-                    <div 
+                    <div
                         className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full my-auto overflow-hidden flex flex-col relative"
                         onClick={(e) => e.stopPropagation()}
-                        style={{ 
+                        style={{
                             zIndex: 100000,
                             backgroundColor: '#ffffff',
                             maxHeight: 'calc(100vh - 4rem)',
@@ -1449,7 +1442,7 @@ function SubjectsManagementTab({ trials, loading, onRefresh }) {
                                             onChange={handleInputChange}
                                             required
                                             disabled={!!editingSubject}
-                                            className={`w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white font-medium transition-all shadow-sm hover:shadow-md ${editingSubject ? 'bg-gray-50 cursor-not-allowed opacity-75' : 'hover:border-gray-400'}`}
+                                            className={`w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white font-medium transition-all shadow-sm hover:shadow-md ${editingSubject ? 'bg-gray-50 cursor-not-allowed opacity-75' : 'hover:border-gray-400'}`}
                                             placeholder="e.g., CASE-001"
                                         />
                                         {editingSubject && (
@@ -1470,7 +1463,7 @@ function SubjectsManagementTab({ trials, loading, onRefresh }) {
                                             name="subject_id"
                                             value={formData.subject_id}
                                             onChange={handleInputChange}
-                                            className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400"
+                                            className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400"
                                             placeholder="e.g., SUB-001"
                                         />
                                     </div>
@@ -1489,7 +1482,7 @@ function SubjectsManagementTab({ trials, loading, onRefresh }) {
                                                 value={formData.status}
                                                 onChange={handleInputChange}
                                                 required
-                                                className="w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white font-medium appearance-none cursor-pointer transition-all shadow-sm hover:shadow-md hover:border-gray-400"
+                                                className="w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white font-medium appearance-none cursor-pointer transition-all shadow-sm hover:shadow-md hover:border-gray-400"
                                             >
                                                 {subjectStatuses.map(status => (
                                                     <option key={status.value} value={status.value}>
@@ -1520,7 +1513,7 @@ function SubjectsManagementTab({ trials, loading, onRefresh }) {
                                                 name="enrollment_date"
                                                 value={formData.enrollment_date}
                                                 onChange={handleInputChange}
-                                                className="w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400"
+                                                className="w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400"
                                             />
                                             <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -1543,7 +1536,7 @@ function SubjectsManagementTab({ trials, loading, onRefresh }) {
                                             onChange={handleInputChange}
                                             min="0"
                                             max="150"
-                                            className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400"
+                                            className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400"
                                             placeholder="e.g., 45"
                                         />
                                     </div>
@@ -1561,7 +1554,7 @@ function SubjectsManagementTab({ trials, loading, onRefresh }) {
                                                 name="gender"
                                                 value={formData.gender}
                                                 onChange={handleInputChange}
-                                                className="w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white font-medium appearance-none cursor-pointer transition-all shadow-sm hover:shadow-md hover:border-gray-400"
+                                                className="w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white font-medium appearance-none cursor-pointer transition-all shadow-sm hover:shadow-md hover:border-gray-400"
                                             >
                                                 <option value="">-- Select gender --</option>
                                                 {genders.map(gender => (
@@ -1593,7 +1586,7 @@ function SubjectsManagementTab({ trials, loading, onRefresh }) {
                                         value={formData.notes}
                                         onChange={handleInputChange}
                                         rows={3}
-                                        className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400 resize-none"
+                                        className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400 resize-none"
                                         placeholder="Enter any additional notes..."
                                     />
                                 </div>
@@ -1606,7 +1599,7 @@ function SubjectsManagementTab({ trials, loading, onRefresh }) {
                                         id="subject_is_active"
                                         checked={formData.is_active}
                                         onChange={handleInputChange}
-                                        className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:ring-2 cursor-pointer"
+                                        className="w-5 h-5 text-teal-600 border-gray-300 rounded focus:ring-teal-500 focus:ring-2 cursor-pointer"
                                     />
                                     <label htmlFor="subject_is_active" className="ml-3 flex items-center text-sm font-semibold text-gray-700 cursor-pointer">
                                         <svg className="w-4 h-4 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1796,7 +1789,7 @@ function UserAssignmentsTab({ trials, loading, onRefresh }) {
 
         try {
             console.log('Submitting assignment:', { formData, selectedTrialId });
-            
+
             // Validate required fields
             if (!formData.user_id) {
                 setError('Please select a user');
@@ -1848,21 +1841,21 @@ function UserAssignmentsTab({ trials, loading, onRefresh }) {
                 data: err.response?.data,
                 stack: err.stack
             });
-            
+
             // Handle different error formats - ensure we always get a string
             let errorMessage = 'Failed to save assignment. Please try again.';
-            
+
             // Try to extract error message from various formats
             // apiService throws Error objects with .message, not axios-style errors
             if (err && typeof err === 'object') {
                 // Check for Error object with message
                 if (err.message && typeof err.message === 'string') {
                     errorMessage = err.message;
-                } 
+                }
                 // Check if it's a plain object that can be stringified
                 else if (err.toString && err.toString() !== '[object Object]') {
                     errorMessage = err.toString();
-                } 
+                }
                 // Try to extract useful info from the object
                 else {
                     // Check if error has a detail property (FastAPI format might be in message)
@@ -1879,7 +1872,7 @@ function UserAssignmentsTab({ trials, loading, onRefresh }) {
             } else {
                 errorMessage = 'An unexpected error occurred. Please try again.';
             }
-            
+
             setError(errorMessage);
         } finally {
             setSubmitting(false);
@@ -1923,11 +1916,10 @@ function UserAssignmentsTab({ trials, loading, onRefresh }) {
                 <button
                     onClick={() => handleOpenModal(null)}
                     disabled={!selectedTrialId}
-                    className={`inline-flex items-center px-6 py-3 rounded-xl transition-all duration-200 font-semibold ${
-                        selectedTrialId
-                            ? 'bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-black hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 shadow-lg hover:shadow-xl border-2 border-transparent hover:border-blue-400/30 transform hover:-translate-y-0.5'
-                            : 'bg-gray-200 text-black cursor-not-allowed'
-                    }`}
+                    className={`inline-flex items-center px-6 py-3 rounded-xl transition-all duration-200 font-semibold ${selectedTrialId
+                        ? 'bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-black hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 shadow-lg hover:shadow-xl border-2 border-transparent hover:border-blue-400/30 transform hover:-translate-y-0.5'
+                        : 'bg-gray-200 text-black cursor-not-allowed'
+                        }`}
                 >
                     <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
@@ -1942,7 +1934,7 @@ function UserAssignmentsTab({ trials, loading, onRefresh }) {
                 <select
                     value={selectedTrialId || ''}
                     onChange={(e) => setSelectedTrialId(e.target.value ? parseInt(e.target.value) : null)}
-                    className="block w-full max-w-md px-4 py-3 border-2 border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white font-medium"
+                    className="block w-full max-w-md px-4 py-3 border-2 border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white font-medium"
                 >
                     <option value="">-- Select a trial --</option>
                     {trials.map((trial) => (
@@ -1953,7 +1945,7 @@ function UserAssignmentsTab({ trials, loading, onRefresh }) {
                 </select>
                 {selectedTrial && (
                     <div className="mt-4 flex items-center space-x-4 text-sm">
-                        <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full font-semibold">
+                        <span className="px-3 py-1 bg-teal-100 text-teal-800 rounded-full font-semibold">
                             {selectedTrial.trial_id}
                         </span>
                         <span className="text-black font-medium">{selectedTrial.location}</span>
@@ -1971,7 +1963,7 @@ function UserAssignmentsTab({ trials, loading, onRefresh }) {
                 </div>
             ) : loadingAssignments ? (
                 <div className="text-center py-16">
-                    <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-blue-200 border-t-blue-600"></div>
+                    <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-teal-200 border-t-teal-600"></div>
                     <p className="text-black mt-4 font-medium">Loading assignments...</p>
                 </div>
             ) : assignments.length > 0 ? (
@@ -1993,7 +1985,7 @@ function UserAssignmentsTab({ trials, loading, onRefresh }) {
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <div className="flex items-center">
                                                 <div className="flex-shrink-0 h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
-                                                    <span className="text-blue-800 font-semibold text-sm">
+                                                    <span className="text-teal-800 font-semibold text-sm">
                                                         {getUserName(assignment.user_id).charAt(0).toUpperCase()}
                                                     </span>
                                                 </div>
@@ -2020,15 +2012,14 @@ function UserAssignmentsTab({ trials, loading, onRefresh }) {
                                                         alert(err.response?.data?.detail || 'Failed to update role');
                                                     }
                                                 }}
-                                                className={`px-3 py-1 text-xs leading-5 font-bold rounded-lg border-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all hover:shadow-md ${
-                                                    assignment.role === 'principal_investigator' ? 'bg-purple-100 text-purple-800 border-purple-300 hover:bg-purple-200' :
-                                                    assignment.role === 'clinical_coordinator' ? 'bg-blue-100 text-blue-800 border-blue-300 hover:bg-blue-200' :
-                                                    assignment.role === 'data_coordinator' ? 'bg-green-100 text-green-800 border-green-300 hover:bg-green-200' :
-                                                    assignment.role === 'data_analyst' ? 'bg-yellow-100 text-yellow-800 border-yellow-300 hover:bg-yellow-200' :
-                                                    assignment.role === 'research_assistant' ? 'bg-pink-100 text-pink-800 border-pink-300 hover:bg-pink-200' :
-                                                    assignment.role === 'monitor' ? 'bg-indigo-100 text-indigo-800 border-indigo-300 hover:bg-indigo-200' :
-                                                    'bg-gray-100 text-gray-800 border-gray-300 hover:bg-gray-200'
-                                                }`}
+                                                className={`px-3 py-1 text-xs leading-5 font-bold rounded-lg border-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all hover:shadow-md ${assignment.role === 'principal_investigator' ? 'bg-purple-100 text-purple-800 border-purple-300 hover:bg-purple-200' :
+                                                    assignment.role === 'clinical_coordinator' ? 'bg-teal-100 text-teal-800 border-teal-300 hover:bg-teal-200' :
+                                                        assignment.role === 'data_coordinator' ? 'bg-green-100 text-green-800 border-green-300 hover:bg-green-200' :
+                                                            assignment.role === 'data_analyst' ? 'bg-yellow-100 text-yellow-800 border-yellow-300 hover:bg-yellow-200' :
+                                                                assignment.role === 'research_assistant' ? 'bg-pink-100 text-pink-800 border-pink-300 hover:bg-pink-200' :
+                                                                    assignment.role === 'monitor' ? 'bg-indigo-100 text-indigo-800 border-indigo-300 hover:bg-indigo-200' :
+                                                                        'bg-gray-100 text-gray-800 border-gray-300 hover:bg-gray-200'
+                                                    }`}
                                             >
                                                 {trialRoles.map(role => (
                                                     <option key={role.value} value={role.value}>
@@ -2044,7 +2035,7 @@ function UserAssignmentsTab({ trials, loading, onRefresh }) {
                                             <div className="flex items-center justify-end space-x-3">
                                                 <button
                                                     onClick={() => handleOpenModal(assignment)}
-                                                    className="inline-flex items-center px-3 py-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-all duration-150 font-medium"
+                                                    className="inline-flex items-center px-3 py-1.5 text-teal-600 hover:text-teal-800 hover:bg-teal-50 rounded-lg transition-all duration-150 font-medium"
                                                 >
                                                     <svg className="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -2077,7 +2068,7 @@ function UserAssignmentsTab({ trials, loading, onRefresh }) {
                     <p className="mt-2 text-sm text-black mb-6">Get started by assigning a user to this trial.</p>
                     <button
                         onClick={() => handleOpenModal(null)}
-                        className="inline-flex items-center px-4 py-2 bg-blue-600 text-black rounded-lg hover:bg-blue-700 transition-colors font-medium"
+                        className="inline-flex items-center px-4 py-2 bg-gradient-to-r from-teal-600 to-emerald-600 text-white rounded-lg hover:from-teal-700 hover:to-emerald-700 transition-colors font-medium"
                     >
                         <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -2089,10 +2080,10 @@ function UserAssignmentsTab({ trials, loading, onRefresh }) {
 
             {/* Assignment Modal */}
             {showModal && (
-                <div 
+                <div
                     className="fixed inset-0 bg-black flex items-center justify-center z-[99999] p-2 sm:p-4 overflow-y-auto"
                     onClick={handleCloseModal}
-                    style={{ 
+                    style={{
                         zIndex: 99999,
                         backgroundColor: 'rgba(0, 0, 0, 0.9)',
                         backdropFilter: 'blur(8px)',
@@ -2102,10 +2093,10 @@ function UserAssignmentsTab({ trials, loading, onRefresh }) {
                         paddingBottom: '2rem'
                     }}
                 >
-                    <div 
+                    <div
                         className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full my-auto overflow-hidden flex flex-col relative"
                         onClick={(e) => e.stopPropagation()}
-                        style={{ 
+                        style={{
                             zIndex: 100000,
                             backgroundColor: '#ffffff',
                             maxHeight: 'calc(100vh - 4rem)',
@@ -2171,7 +2162,7 @@ function UserAssignmentsTab({ trials, loading, onRefresh }) {
                                                 onChange={handleInputChange}
                                                 required
                                                 disabled={!!editingAssignment}
-                                                className={`w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white font-medium appearance-none cursor-pointer transition-all shadow-sm hover:shadow-md hover:border-gray-400 ${editingAssignment ? 'bg-gray-50 cursor-not-allowed opacity-75' : ''}`}
+                                                className={`w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white font-medium appearance-none cursor-pointer transition-all shadow-sm hover:shadow-md hover:border-gray-400 ${editingAssignment ? 'bg-gray-50 cursor-not-allowed opacity-75' : ''}`}
                                             >
                                                 <option value="">-- Select a user --</option>
                                                 {users.map((user) => (
@@ -2206,7 +2197,7 @@ function UserAssignmentsTab({ trials, loading, onRefresh }) {
                                                 value={formData.role}
                                                 onChange={handleInputChange}
                                                 required
-                                                className="w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white font-medium appearance-none cursor-pointer transition-all shadow-sm hover:shadow-md hover:border-gray-400"
+                                                className="w-full px-4 py-3 pl-11 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white font-medium appearance-none cursor-pointer transition-all shadow-sm hover:shadow-md hover:border-gray-400"
                                             >
                                                 {trialRoles.map(role => (
                                                     <option key={role.value} value={role.value}>
@@ -2236,7 +2227,7 @@ function UserAssignmentsTab({ trials, loading, onRefresh }) {
                                             value={formData.notes}
                                             onChange={handleInputChange}
                                             rows={3}
-                                            className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400 resize-none"
+                                            className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white font-medium transition-all shadow-sm hover:shadow-md hover:border-gray-400 resize-none"
                                             placeholder="Enter any additional notes..."
                                         />
                                     </div>
@@ -2249,7 +2240,7 @@ function UserAssignmentsTab({ trials, loading, onRefresh }) {
                                             id="assignment_is_active"
                                             checked={formData.is_active}
                                             onChange={handleInputChange}
-                                            className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:ring-2 cursor-pointer"
+                                            className="w-5 h-5 text-teal-600 border-gray-300 rounded focus:ring-teal-500 focus:ring-2 cursor-pointer"
                                         />
                                         <label htmlFor="assignment_is_active" className="ml-3 flex items-center text-sm font-semibold text-gray-700 cursor-pointer">
                                             <svg className="w-4 h-4 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2338,15 +2329,15 @@ function PluginSystemRolesTab() {
             // Fetch all roles and filter for clinical plugin system roles
             // Only show clinical_admin and clinical_viewer as system roles - all other roles are trial-specific
             const allRoles = await apiService.getRoles();
-            const clinicalPluginRoles = (allRoles || []).filter(role => 
-                role.plugin_name === 'clinical' && 
+            const clinicalPluginRoles = (allRoles || []).filter(role =>
+                role.plugin_name === 'clinical' &&
                 (role.name === 'clinical_admin' || role.name === 'clinical_viewer')
             );
             setClinicalRoles(clinicalPluginRoles);
 
             // Fetch all permissions (filtered for clinical.* permissions)
             const permissions = await apiService.getAllPermissions();
-            const clinicalPermissions = (permissions || []).filter(perm => 
+            const clinicalPermissions = (permissions || []).filter(perm =>
                 perm.name && perm.name.startsWith('clinical.')
             );
             setAllPermissions(clinicalPermissions);
@@ -2383,8 +2374,8 @@ function PluginSystemRolesTab() {
         // Only show valid system roles: clinical_admin and clinical_viewer
         // Filter out old roles that were removed (principal_investigator, clinical_coordinator, data_analyst)
         const validSystemRoles = ['clinical_admin', 'clinical_viewer'];
-        return (user.roles || []).filter(role => 
-            role.plugin_name === 'clinical' && 
+        return (user.roles || []).filter(role =>
+            role.plugin_name === 'clinical' &&
             validSystemRoles.includes(role.name)
         );
     };
@@ -2414,7 +2405,7 @@ function PluginSystemRolesTab() {
                 await loadData();
                 // Find the newly created role in the updated list
                 const updatedRoles = await apiService.getRoles();
-                const clinicalPluginRoles = (updatedRoles || []).filter(role => 
+                const clinicalPluginRoles = (updatedRoles || []).filter(role =>
                     role.plugin_name === 'clinical'
                 );
                 const createdRole = clinicalPluginRoles.find(r => r.id === newRole.id);
@@ -2461,7 +2452,7 @@ function PluginSystemRolesTab() {
             } else {
                 await apiService.assignPermissionToRole(roleId, permissionId);
             }
-            
+
             // Reload data to refresh role permissions
             await loadData();
         } catch (error) {
@@ -2547,11 +2538,10 @@ function PluginSystemRolesTab() {
                                         <button
                                             onClick={() => handleDeleteRole(role)}
                                             disabled={role.is_system_role}
-                                            className={`px-3 py-1 text-xs rounded transition-colors ${
-                                                role.is_system_role
-                                                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                                                    : 'bg-red-100 text-red-700 hover:bg-red-200'
-                                            }`}
+                                            className={`px-3 py-1 text-xs rounded transition-colors ${role.is_system_role
+                                                ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                                                : 'bg-red-100 text-red-700 hover:bg-red-200'
+                                                }`}
                                         >
                                             Delete
                                         </button>
@@ -2566,20 +2556,20 @@ function PluginSystemRolesTab() {
                                                 const parts = permission.name.split('.');
                                                 const action = parts[parts.length - 1];
                                                 const resource = parts.slice(0, -1).join('.');
-                                                
+
                                                 // Map actions to icons/badges
                                                 const actionColors = {
                                                     'create': 'bg-green-100 text-green-800',
-                                                    'read': 'bg-blue-100 text-blue-800',
+                                                    'read': 'bg-teal-100 text-teal-800',
                                                     'update': 'bg-yellow-100 text-yellow-800',
                                                     'delete': 'bg-red-100 text-red-800',
                                                     'manage': 'bg-purple-100 text-purple-800',
                                                     'admin': 'bg-indigo-100 text-indigo-800',
                                                     'access': 'bg-gray-100 text-gray-800'
                                                 };
-                                                
+
                                                 const colorClass = actionColors[action] || 'bg-gray-100 text-gray-800';
-                                                
+
                                                 return (
                                                     <span
                                                         key={idx}
@@ -2685,7 +2675,7 @@ function PluginSystemRolesTab() {
                                                         setSelectedUser(user);
                                                         setShowModal(true);
                                                     }}
-                                                    className="text-blue-600 hover:text-blue-900 font-medium"
+                                                    className="text-teal-600 hover:text-teal-900 font-medium"
                                                 >
                                                     Manage Roles
                                                 </button>
@@ -2774,14 +2764,13 @@ function PluginSystemRolesTab() {
                                                                 type="button"
                                                                 onClick={() => togglePermission(editingRole.id, permission.id, isAssigned)}
                                                                 disabled={loadingPermissions[permission.id]}
-                                                                className={`px-4 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
-                                                                    isAssigned
-                                                                        ? 'bg-green-100 text-green-800 hover:bg-green-200'
-                                                                        : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
-                                                                } ${loadingPermissions[permission.id]
-                                                                    ? 'opacity-50 cursor-not-allowed'
-                                                                    : 'hover:scale-105'
-                                                                }`}
+                                                                className={`px-4 py-2 rounded-md text-sm font-medium transition-all duration-200 ${isAssigned
+                                                                    ? 'bg-green-100 text-green-800 hover:bg-green-200'
+                                                                    : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
+                                                                    } ${loadingPermissions[permission.id]
+                                                                        ? 'opacity-50 cursor-not-allowed'
+                                                                        : 'hover:scale-105'
+                                                                    }`}
                                                             >
                                                                 {loadingPermissions[permission.id] ? (
                                                                     <span className="flex items-center">
@@ -2903,7 +2892,7 @@ function PluginSystemRolesTab() {
                                                                 setShowModal(false);
                                                                 setSelectedUser(null);
                                                             }}
-                                                            className="text-sm font-semibold text-blue-600 hover:text-blue-800 mb-1"
+                                                            className="text-sm font-semibold text-teal-600 hover:text-teal-800 mb-1"
                                                         >
                                                             + {role.name.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
                                                         </button>
@@ -2917,7 +2906,7 @@ function PluginSystemRolesTab() {
                                                                     const action = parts[parts.length - 1];
                                                                     const actionColors = {
                                                                         'create': 'bg-green-100 text-green-700',
-                                                                        'read': 'bg-blue-100 text-blue-700',
+                                                                        'read': 'bg-teal-100 text-teal-700',
                                                                         'update': 'bg-yellow-100 text-yellow-700',
                                                                         'delete': 'bg-red-100 text-red-700',
                                                                         'manage': 'bg-purple-100 text-purple-700',
@@ -2950,8 +2939,8 @@ function PluginSystemRolesTab() {
                                             const userRoles = getUserClinicalRoles(selectedUser);
                                             return !userRoles.some(ur => ur.id === role.id);
                                         }).length === 0 && (
-                                        <p className="text-sm text-gray-500">All roles already assigned</p>
-                                    )}
+                                            <p className="text-sm text-gray-500">All roles already assigned</p>
+                                        )}
                                 </div>
                             </div>
                         </div>
